@@ -314,12 +314,46 @@ def fetch_tiktok_info(url):
         return ydl.extract_info(url, download=False)
 
 
+WHISPER_URL = 'https://api.openai.com/v1/audio/transcriptions'
+WHISPER_MAX_BYTES = 25 * 1024 * 1024  # OpenAI's upload limit
+
+
+def transcribe_tiktok_audio(url):
+    """
+    Best-effort: downloads the TikTok and sends it to OpenAI Whisper so
+    recipes that are only spoken out loud (not in the caption) can still be
+    extracted. Whisper accepts the mp4 directly, so no audio conversion is
+    needed. Returns the transcript text, or '' if there's no OPENAI_API_KEY,
+    the video is too big, or anything fails — the import then falls back to
+    caption-only.
+    """
+    if not settings.OPENAI_API_KEY:
+        return ''
+    try:
+        video_bytes = download_tiktok_video(url)
+        if len(video_bytes) > WHISPER_MAX_BYTES:
+            logger.warning('TikTok video too large to transcribe (%d bytes): %s', len(video_bytes), url)
+            return ''
+        response = requests.post(
+            WHISPER_URL,
+            headers={'Authorization': f'Bearer {settings.OPENAI_API_KEY}'},
+            files={'file': ('tiktok.mp4', video_bytes, 'video/mp4')},
+            data={'model': 'whisper-1', 'response_format': 'text'},
+            timeout=120,
+        )
+        response.raise_for_status()
+        return response.text.strip()
+    except Exception as e:
+        logger.warning('Could not transcribe TikTok audio for %s: %s', url, e)
+        return ''
+
+
 def download_tiktok_video(url):
     """
-    Full video download via yt-dlp, returns the raw bytes. Only called at
-    actual save time (not preview) — re-derives everything from the stable
-    page URL rather than trying to carry a short-lived CDN URL across
-    requests.
+    Full video download via yt-dlp, returns the raw bytes. Called at save
+    time to attach the video, and at preview time for transcription —
+    re-derives everything from the stable page URL rather than trying to
+    carry a short-lived CDN URL across requests.
     """
     with tempfile.TemporaryDirectory() as tmp_dir:
         outtmpl = os.path.join(tmp_dir, 'video.%(ext)s')
@@ -393,18 +427,28 @@ def apply_tiktok_media(recipe, url, set_image=True):
 
 def extract_recipe_from_tiktok(url, existing_tags=None, user_prompt=None):
     """
-    Feeds the video's caption into the same extraction pipeline used for
-    photos/URLs. If the caption doesn't actually contain a recipe, this
-    just comes back mostly empty — the user types it up manually and the
-    video/thumbnail/source still get attached normally.
+    Feeds the video's caption, plus a transcript of what's said in it (when
+    OPENAI_API_KEY is set), into the same extraction pipeline used for
+    photos/URLs. If neither contains a recipe, this just comes back mostly
+    empty — the user types it up manually and the video/thumbnail/source
+    still get attached normally.
     """
     info = fetch_tiktok_info(url)
     caption = info.get('description') or ''
+    transcript = transcribe_tiktok_audio(url)
 
     prompt = build_extraction_prompt(existing_tags)
-    content = _with_user_description(
-        f"{prompt}\n\nHere is a TikTok video's caption:\n\n{caption}", user_prompt
-    )
+    source_text = f"Here is a TikTok video's caption:\n\n{caption}"
+    if transcript:
+        source_text += (
+            "\n\nHere is an automatic transcript of what is said out loud in the video. "
+            "Use it together with the caption to find the ingredients and steps "
+            "(the caption wins if they disagree). It's speech, so ignore chit-chat "
+            "and turn the spoken instructions into clear steps, but do not add "
+            "anything that isn't said or shown in the caption.\n\n"
+            f"Transcript:\n{transcript}"
+        )
+    content = _with_user_description(f"{prompt}\n\n{source_text}", user_prompt)
     try:
         result = _call_claude_and_parse(content)
     except ValueError:

@@ -18,6 +18,9 @@ import dj_database_url
 
 load_dotenv()
 ANTHROPIC_API_KEY = os.getenv('ANTHROPIC_API_KEY')
+# Optional: used to transcribe TikTok audio (OpenAI Whisper). If unset,
+# TikTok imports just use the caption like before.
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
