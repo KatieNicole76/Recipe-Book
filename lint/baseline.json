@@ -1,0 +1,1784 @@
+[
+  {
+    "file": "frontend/src/api.js",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 2
+  },
+  {
+    "file": "frontend/src/components/CheckboxModal.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ConfirmModal.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/HoverIcon.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/InstallPrompt.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/InstallPrompt.jsx",
+    "rule": "local/no-comments",
+    "text": "if (!isIos() && !deferredPrompt) return null; // no signal yet that this browser supports installing",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/MealPlanCard.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/MealPlanDropZone.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/MealPlanUnplannedTile.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/OptionsModal.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/PageHeader.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/PageHeader.jsx",
+    "rule": "local/no-comments",
+    "text": "// Shared round blue icon-button look (back arrow, header actions) so they're all the same size.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/PhotoExtractForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// onExtracted(data, imageFile) — called with the extracted recipe data and",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/PhotoExtractForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// the original File, so the parent can pass both along to the review form.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/PhotoPicker.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/PromptExtractForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// onExtracted(data, imageFile) — imageFile is always null here, since a",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/PromptExtractForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// typed-out recipe has no photo until the user adds one in the review form.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeGrid.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeGrid.jsx",
+    "rule": "local/no-comments",
+    "text": "{/* box-content + min-h-[2lh]: the bar is always at least two lines of text tall (plus padding), so one-line titles match two-line ones */}",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipePreview.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// Editing an already-saved recipe — link it (and fetch the",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// New tag names typed in this session that aren't saved to the server",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// Radix Select treats an empty-string item value as \"unset\" and falls back",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// Still reviewing before the first save (e.g. a photo extraction) —",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// Tracks only the blob URLs *this component* created (never the server's",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// own image/image_url strings), so we know exactly what's safe to revoke.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// picker immediately without waiting on a save + refetch.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// there's no recipe to attach to yet, so just preview the",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// thumbnail now; the actual video download happens at save time.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// thumbnail/video, for TikTok) right away.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// to showing the placeholder — this sentinel stands in for the blank/\"N/A\"",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// unit so it displays and reselects correctly.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// yet — unioned with the cached server list so they show up in the",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "return prev; // no duplicates",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/RecipeReviewForm.jsx",
+    "rule": "local/no-comments",
+    "text": "setPhotoFile(null); // the linked video's thumbnail replaces whatever photo was extracted/picked",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// Keep saving the current entry's position while the user scrolls, so",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// Let us control scrolling instead of the browser guessing (it can't,",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// The page may not be tall enough yet on the first frame (lists render",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// Which history entry scroll events belong to. Updated in the layout",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// effect below *before* it scrolls, so the jump to the new screen's",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// from cache or after a fetch), so keep trying briefly until it fits.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// it's already recorded by the time they navigate away.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// position is never saved against the screen being left.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// since the page content is rendered after navigation).",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "// storage unavailable — scroll just won't be remembered",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/ScrollRestoration.jsx",
+    "rule": "local/no-comments",
+    "text": "const MAX_RESTORE_FRAMES = 60; // ~1s — gives cached lists a moment to render",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/UrlExtractForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// Optional typed-out recipe sent alongside the link — for videos whose",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/UrlExtractForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// URL-extracted recipe's photo (if any) comes from image_url, not an upload.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/UrlExtractForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// caption doesn't include the recipe, so the link still supplies the",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/UrlExtractForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// onExtracted(data, imageFile) — imageFile is always null here, since a",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/UrlExtractForm.jsx",
+    "rule": "local/no-comments",
+    "text": "// video/photo while the prompt supplies the ingredients and steps.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/UserForm.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/VideoPlayerModal.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/components/VideoPlayerModal.jsx",
+    "rule": "local/no-comments",
+    "text": "if (videoUrl) return; // using our own <video> element, no embed script needed",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/context/AuthContext.jsx",
+    "rule": "local/no-comments",
+    "text": "// No credentials — creates a fresh, isolated guest account on the spot.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/context/AuthContext.jsx",
+    "rule": "react-refresh/only-export-components",
+    "text": "export function useAuth() {",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/hooks/useGoBack.js",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/hooks/useModalA11y.js",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/hooks/useRecipeExtraction.js",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/hooks/useSessionState.js",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/hooks/useSessionState.js",
+    "rule": "local/no-comments",
+    "text": "// storage unavailable (private mode, quota) — state still works in memory",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/index.css",
+    "rule": "no-comments",
+    "text": "/* Colors */",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/index.css",
+    "rule": "no-comments",
+    "text": "/* This is a mobile-first layout — on a wide desktop window it would",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/AddRecipe.jsx",
+    "rule": "local/no-comments",
+    "text": "// null = still choosing how to add the recipe",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/AddRecipe.jsx",
+    "rule": "local/no-comments",
+    "text": "// { message, recipe } while an extraction is running, null otherwise",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/AddRecipe.jsx",
+    "rule": "local/no-comments",
+    "text": "{/* Kept mounted but hidden while the preview shows: it's running the",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/AddRecipe.jsx",
+    "rule": "local/no-comments",
+    "text": "{/* Once a way to add is picked, the back arrow returns to the options list instead of leaving the page */}",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/Browse.jsx",
+    "rule": "local/no-comments",
+    "text": "// Recorded once per visit to this page (see recordBrowseVisit for the",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/Browse.jsx",
+    "rule": "local/no-comments",
+    "text": "// next-day buffer that keeps the \"new\" list stable while reviewing it).",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/DemoEntry.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/MealPlan.jsx",
+    "rule": "local/no-comments",
+    "text": "// How far back the week arrows go: just last week, not the whole history.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/MealPlan.jsx",
+    "rule": "local/no-comments",
+    "text": "// Mouse/trackpad: a small drag threshold so a plain click still",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/MealPlan.jsx",
+    "rule": "local/no-comments",
+    "text": "// Shows the Unplanned strip while a drag is in flight even if it's",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/MealPlan.jsx",
+    "rule": "local/no-comments",
+    "text": "// Touch: a genuine press-and-hold, so scrolling the page or tapping",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/MealPlan.jsx",
+    "rule": "local/no-comments",
+    "text": "// it's only hidden at rest when there's genuinely nothing in it.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/MealPlan.jsx",
+    "rule": "local/no-comments",
+    "text": "// navigates instead of starting a drag.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/MealPlan.jsx",
+    "rule": "local/no-comments",
+    "text": "// otherwise empty, so there's always a place to drop a card back onto —",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/MealPlan.jsx",
+    "rule": "local/no-comments",
+    "text": "// through to a recipe doesn't accidentally pick a card up.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/RecipeDetail.jsx",
+    "rule": "local/no-comments",
+    "text": "// A recipe can be reached from Home, Browse, or the meal plan — go back",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/RecipeDetail.jsx",
+    "rule": "local/no-comments",
+    "text": "// Keys the actual component by :id so navigating from one recipe straight",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/RecipeDetail.jsx",
+    "rule": "local/no-comments",
+    "text": "// React Router reuses the same instance and transient UI state (an open",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/RecipeDetail.jsx",
+    "rule": "local/no-comments",
+    "text": "// Replace the original's page so back from the copy returns to where they came from",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/RecipeDetail.jsx",
+    "rule": "local/no-comments",
+    "text": "// modal, drag position, etc.) would leak across from the previous recipe.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/RecipeDetail.jsx",
+    "rule": "local/no-comments",
+    "text": "// to another (e.g. after saving a copy) fully remounts it — otherwise",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/RecipeDetail.jsx",
+    "rule": "local/no-comments",
+    "text": "// to wherever that actually was instead of always landing on Home.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/SaveRecipeCopy.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/SaveRecipeCopy.jsx",
+    "rule": "local/no-comments",
+    "text": "// Replace this edit screen so back from the new copy skips over it",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "/** A category heading + its items; also a drop target while dragging. */",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// Clear the box straight away so the next item can be typed while this",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// Falls back to the first list whenever nothing's been explicitly",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// How long a click is ignored after a drag ends, so letting go of an item",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// Items typed in but still waiting on the server to categorize them,",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// Press and hold to pick an item up, for mouse and touch alike, so a",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// Swallows the click that can follow letting go of a dragged item, so",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// The server merges into an existing item when the name already",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// While dragging, every category is shown (empty ones as drop zones) so",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// an item can be moved into a section that has nothing in it yet.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// data arrives.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// doesn't also tick its checkbox.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// exists, so replace that one instead of adding a duplicate.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// no need for a mount-time effect to seed it once the cached/fetched",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// one is still being categorized.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// quick tap/click still just ticks the checkbox and scrolling works.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// selected yet (or the previous selection no longer exists), so there's",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// shown right away with a spinner so the input can clear immediately.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "// the drop doesn't also tick it off.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "//checking off an item (has a delay for animation)",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/pages/ShoppingList.jsx",
+    "rule": "local/no-comments",
+    "text": "//moving a already checked back to list",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/queryClient.js",
+    "rule": "local/no-comments",
+    "text": "// Cached data is shown instantly on revisit and silently refetched in the",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/queryClient.js",
+    "rule": "local/no-comments",
+    "text": "// background once stale, instead of every page navigation re-fetching from",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/queryClient.js",
+    "rule": "local/no-comments",
+    "text": "// members' changes still show up quickly.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/queryClient.js",
+    "rule": "local/no-comments",
+    "text": "// over normal back-and-forth navigation, short enough that other family",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/queryClient.js",
+    "rule": "local/no-comments",
+    "text": "// scratch and showing a loading flash. A minute is long enough to smooth",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/queryKeys.js",
+    "rule": "local/no-comments",
+    "text": "// Central query-key definitions so a fetch site and its invalidating",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/queryKeys.js",
+    "rule": "local/no-comments",
+    "text": "// mutations can't drift out of sync with each other.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// (rather than only at save time) means a value is always already valid",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// 1/8 -> 0.13) — matching precision here is what lets a saved/extracted",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// Abbreviations (tsp, tbsp, fl_oz, g, oz) and \"whole\" (an adjective, not a",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// Keyed by the 2-decimal-place rounding of each fraction, since the",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// Reverse of FRACTION_MAP, so a value displayed as a fraction glyph (by",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// The backend's amount field only allows 2 decimal places — rounding here",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// Units that are countable nouns and read badly unpluralized (\"8 piece\").",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// alone, matching normal recipe-writing convention.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// amount round-trip back to its fraction glyph instead of a raw decimal.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// and already matches its displayed fraction, with no manual fix-up needed.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// backend's amount field only stores 2 decimal places (e.g. 1/3 -> 0.33,",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// e.g. \"⅓\" or \"2½\" — exactly what unitConversion() produces",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// noun — \"2 whole chickens\" pluralizes the food, not the unit) are left",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// touched — otherwise blurring an untouched field would wipe it to null.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/UnitConversion.js",
+    "rule": "local/no-comments",
+    "text": "// unitConversion) parses back to the same number if the field is never",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/browseNewRecipes.js",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/mealPlanApi.js",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 2
+  },
+  {
+    "file": "frontend/src/utils/mealPlanDates.js",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/mealPlanDates.js",
+    "rule": "local/no-comments",
+    "text": "// Local-date (not UTC) formatting — avoids the classic toISOString() bug",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/mealPlanDates.js",
+    "rule": "local/no-comments",
+    "text": "// where a date can shift a day depending on the browser's timezone offset.",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/recipeApi.js",
+    "rule": "local/no-comments",
+    "text": "/**",
+    "count": 6
+  },
+  {
+    "file": "frontend/src/utils/recipeApi.js",
+    "rule": "local/no-comments",
+    "text": "// The server went away mid-recipe; browsers just call this \"network error\".",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/recipeApi.js",
+    "rule": "local/no-comments",
+    "text": "// _key is a client-only React list key, not part of the saved shape",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/recipeApi.js",
+    "rule": "local/no-comments",
+    "text": "// ingredients errors come back keyed by index: {\"5\": {\"name\": [\"...\"]}}",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/recipeApi.js",
+    "rule": "local/no-comments",
+    "text": "buffer = lines.pop(); // the last piece may be half a line",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/recipeApi.js",
+    "rule": "local/no-comments",
+    "text": "delete payload.image; // never send the existing image URL back as a write",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/recipeApi.js",
+    "rule": "local/no-comments",
+    "text": "delete payload.image_url; // no fetch-from-url support on update — only a fresh file upload changes the photo",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/recipeApi.js",
+    "rule": "local/no-comments",
+    "text": "delete payload.tags; // backend's read field is 'tags', write field is 'tag_names' — don't send both",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/recipeApi.js",
+    "rule": "local/no-comments",
+    "text": "delete payload.video; // video is server-managed (read-only) — never send it back as a write",
+    "count": 1
+  },
+  {
+    "file": "frontend/src/utils/safeStorage.js",
+    "rule": "local/no-comments",
+    "text": "// ignore",
+    "count": 2
+  },
+  {
+    "file": "manage.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Django's command-line utility for administrative tasks.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "manage.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Run administrative tasks.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/asgi.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "#",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Application definition",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Build paths inside the project like this: BASE_DIR / 'subdir'.",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Caps how many demo guest accounts a single IP can spin up per hour —",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Comma-separated list of allowed frontend origins. Localhost is always",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Database",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Defaults to True for local dev; set DEBUG=False in Railway's variables.",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Email",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Falls back to the old local dev key only when SECRET_KEY isn't set in",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Internationalization",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Optional: used to transcribe TikTok audio (OpenAI Whisper) when the caption",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Password validation",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Quick-start development settings - unsuitable for production",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# SECURITY WARNING: don't run with debug turned on in production!",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# SECURITY WARNING: keep the secret key used in production secret!",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Static files (CSS, JavaScript, Images)",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# TikTok imports just use the caption like before.",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Uses DATABASE_URL from the environment when present (Railway sets this",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# Uses R2 (S3-compatible) storage when its credentials are configured in the",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# automatically once Postgres is linked to this service). Falls back to",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# doesn't have the full recipe. If unset,",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# environment (e.g. on Railway in production). Falls back to local disk",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# https://docs.djangoproject.com/en/6.1/howto/static-files/",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# https://docs.djangoproject.com/en/6.1/ref/settings/#databases",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# https://docs.djangoproject.com/en/6.1/topics/i18n/",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# included for local dev; add your deployed Netlify URL here later via",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# is live), without needing to touch this file again.",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# local SQLite when running on your own machine without it set.",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# script into a flood of throwaway accounts.",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# storage under MEDIA_ROOT when they're not set, so recipe image uploads",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# the CORS_EXTRA_ORIGINS environment variable (e.g. once the frontend",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# the endpoint takes no credentials, so without this it'd be trivial to",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# the environment (i.e. when running locally without it in .env).",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/settings.py",
+    "rule": "no-comments",
+    "text": "# work on a fresh local checkout without any cloud credentials.",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/urls.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipeapp/wsgi.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/admin.py",
+    "rule": "no-comments",
+    "text": "extra = 1  # how many blank ingredient rows show by default",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "\"\"\"\"milk, eggs and a loaf of bread\" -> [\"milk\", \"eggs\", \"a loaf of bread\"].\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Downloads Amazon's signing certificate and checks it chains to a trusted CA.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "# ---------------------------------------------------------------------------",
+    "count": 4
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "# Checks the chain, that it's in date right now, and that it was issued for",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "# Imported here so this module doesn't depend on views at import time.",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "# Load one at a time: a single malformed root in the bundle (newer",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "# Request verification (https://developer.amazon.com/docs/custom-skills/host-a-custom-skill-as-a-web-service.html)",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "# Skill behaviour",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "# cryptography versions reject some) shouldn't break all requests.",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "# echo-api.amazon.com.",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "MAX_REQUEST_AGE_SECONDS = 150  # Amazon's limit for replayed requests",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "_cert_cache = {}  # cert URL -> (leaf certificate, intermediates)",
+    "count": 1
+  },
+  {
+    "file": "recipes/alexa.py",
+    "rule": "no-comments",
+    "text": "except Exception as exc:  # cryptography raises VerificationError subclasses",
+    "count": 1
+  },
+  {
+    "file": "recipes/demo.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 5
+  },
+  {
+    "file": "recipes/demo.py",
+    "rule": "no-comments",
+    "text": "# A small starter shopping list so a fresh demo account isn't empty",
+    "count": 1
+  },
+  {
+    "file": "recipes/demo.py",
+    "rule": "no-comments",
+    "text": "# everywhere at once — no AI call needed, categories are just hardcoded.",
+    "count": 1
+  },
+  {
+    "file": "recipes/management/commands/mark_demo_template.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/meal_plan.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 2
+  },
+  {
+    "file": "recipes/meal_plan.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Moves an entry to a different day (or back to unplanned with date: null).\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/models.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 4
+  },
+  {
+    "file": "recipes/models.py",
+    "rule": "no-comments",
+    "text": "notes = models.CharField(max_length=200, blank=True)  #like \"chopped\", \"diced\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/serializers.py",
+    "rule": "no-comments",
+    "text": "# Not required — a recipe can be saved with no tags at all.",
+    "count": 1
+  },
+  {
+    "file": "recipes/serializers.py",
+    "rule": "no-comments",
+    "text": "# Read side: plain list of tag name strings, e.g. [\"spicy\", \"one-pot\"]",
+    "count": 1
+  },
+  {
+    "file": "recipes/serializers.py",
+    "rule": "no-comments",
+    "text": "# Write side: accept a plain list of tag name strings from the client.",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 23
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Best-effort parse of JSON that is still being written, or None.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Cache key for an item name: trimmed, lowercased, inner spaces collapsed.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Drops per-step images/links, keeping step text and section names.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Like _call_claude_and_parse, but yields the recipe as it's written.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Runs an extraction to the end, ignoring progress, and returns the recipe.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "#   {'type': 'partial', 'recipe': dict}    the recipe as written so far",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "#   {'type': 'status', 'message': str}     what's happening right now",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# (reviews, nutrition, author, video, image lists...) is just more to read.",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# ---------- free-text prompt ----------",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# ---------- helpers ----------",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# ---------- image extraction ----------",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# ---------- shopping list categorization ----------",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# ---------- streaming ----------",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# ---------- tiktok ----------",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# ---------- url fetching ----------",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# A blank/near-empty/non-recipe caption occasionally makes the model",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# JSON anyway: {...}\") — when it does, it reliably restates a clean",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# JSON) rather than cleanly returning the empty-but-valid schema it",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# Keep whatever the caption gave us if the second pass fails.",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# Some sites emit protocol-relative (\"//cdn.../img.jpg\") or",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# The extract_* functions below are generators: they yield progress events",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# The model occasionally wraps the JSON in an explanation despite",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# The only parts of a site's recipe data the extraction uses. The rest",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# being told not to (e.g. \"There's no recipe here, but here's the",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# break format entirely (explaining itself instead of returning",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# copy at the very end, so retry from the last '{' onward rather",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# data — a browser resolves these fine (which is why the photo",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# iexact as well as the lowercased key, so rows saved before names were",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# normalized (\"Green Onions\") still count as already categorized.",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# outright server-side, silently failing the save-time download.",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# real failure.",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# shows up in the preview), but requests.get() rejects them",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# site-relative (\"/img.jpg\") image URLs in their structured",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# than failing outright.",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# usually does — either way this just means \"no recipe here\", not a",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "# while they work and return the finished recipe dict. Events are",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "WHISPER_MAX_BYTES = 25 * 1024 * 1024  # OpenAI's upload limit",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "result['image_url'] = image_url  # attach separately, not part of the LLM's job",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "result['image_url'] = image_url  # reuses the existing image-from-URL download path",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "return None  # e.g. a closing code fence after the JSON",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "return kept or value  # unfamiliar shape: leave it alone",
+    "count": 1
+  },
+  {
+    "file": "recipes/services.py",
+    "rule": "no-comments",
+    "text": "return recipe  # something's in an unusual place, so send everything",
+    "count": 1
+  },
+  {
+    "file": "recipes/test_alexa.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/test_alexa.py",
+    "rule": "no-comments",
+    "text": "# Skip the AI categorization call.",
+    "count": 1
+  },
+  {
+    "file": "recipes/test_extraction.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Tests for trimming site recipe data, and for the streamed extraction response.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/test_tiktok.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/tests.py",
+    "rule": "no-comments",
+    "text": "# Create your tests here.",
+    "count": 1
+  },
+  {
+    "file": "recipes/unit_conversion.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/user_views.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "\"\"\"",
+    "count": 10
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "\"\"\"Distinct tag names already used across this user's own recipes.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "\"\"\"The logged-in user's own cookbook — recipes they wrote or saved.\"\"\"",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# \"Edit first\" from Browse, photo left untouched — keep the original's.",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# (network issue, dead link), fall back to whatever photo was already",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# 404, not 403 — a demo account (or real user) probing recipe IDs",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# A linked TikTok's thumbnail/video wins as the recipe's photo — even",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# An explicitly uploaded photo is the user's own choice (the form",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# Categorization is a background nicety, not the action the user asked",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# Recipe IDs are sequential and guessable — without this, a demo",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# Set when this save is \"edit first\" on a recipe saved from Browse — the",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# TikTok thumbnail.",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# account could fetch a real family recipe's full detail directly",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# across the wall shouldn't even learn that the ID exists.",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# by ID even though it never appears in their Browse list.",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# clears it when a TikTok is linked, so one only arrives if they picked",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# fields (ingredients, tag_names) back into real lists",
+    "count": 2
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# for — once a demo account hits its cap, degrade to 'other' silently",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# it afterward) — it keeps the video but must not lose the photo to the",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# multipart form data — rebuild a plain dict, parsing JSON-in-a-string",
+    "count": 2
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# new recipe is a fork of saved_from, not a from-scratch creation, so a",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# over an uploaded/extracted photo — since linking one is the user",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# photo/video the user didn't touch should still carry over from it.",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# provided rather than leaving the recipe with no photo at all.",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# rather than blocking the add.",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "# saying \"use this video's thumbnail instead\". If the fetch fails",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "data.pop('image', None)      # never accept the existing image URL back as a write",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "data.pop('image_url', None)  # editing has no \"fetch from URL\" step — only a fresh upload changes the photo",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "response['X-Accel-Buffering'] = 'no'  # ask proxies to pass lines on right away",
+    "count": 1
+  },
+  {
+    "file": "recipes/views.py",
+    "rule": "no-comments",
+    "text": "saved_from = None  # cross-partition fork attempt — silently ignore, not a real fork",
+    "count": 1
+  }
+]

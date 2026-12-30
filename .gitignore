@@ -19,3 +19,6 @@ frontend/dist/
 
 # Editor
 .vscode/
+
+# Claude Code worktrees
+.claude/worktrees/

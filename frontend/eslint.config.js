@@ -3,6 +3,7 @@ import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
+import local from './eslint-rules.js'
 
 export default defineConfig([
   globalIgnores(['dist']),
@@ -16,6 +17,11 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    linterOptions: { noInlineConfig: true },
+    plugins: { local },
+    rules: {
+      'local/no-comments': 'error',
     },
   },
 ])
