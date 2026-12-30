@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGoBack } from '../hooks/useGoBack';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ShoppingCart, ExternalLink, Video, Plus } from 'lucide-react';
+import { Calendar, ChevronLeft, ShoppingCart, ExternalLink, Video, Plus } from 'lucide-react';
 import { apiFetchJson } from '../api';
 import { queryKeys } from '../queryKeys';
 import { useAuth } from '../context/AuthContext';
 import { unitConversion, pluralizeUnit } from '../utils/UnitConversion';
 import { deleteRecipe, saveRecipeCopy, isTiktokUrl } from '../utils/recipeApi';
+import AddToMealPlanModal from '../components/AddToMealPlanModal';
 import AddToShoppingListModal from '../components/AddToShoppingListModal';
 import OptionsModal from '../components/OptionsModal';
 import ConfirmModal from '../components/ConfirmModal';
@@ -30,6 +31,7 @@ function RecipeDetailPage() {
   const queryClient = useQueryClient();
   const { username } = useAuth();
   const [showAddToList, setShowAddToList] = useState(false);
+  const [showAddToMealPlan, setShowAddToMealPlan] = useState(false);
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [showOptionsModal, setShowOptionsModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -162,6 +164,14 @@ function RecipeDetailPage() {
                 >
                   <ShoppingCart size={16} className="text-beige" />
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAddToMealPlan(true)}
+                  aria-label="Add to meal plan"
+                  className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
+                >
+                  <Calendar size={16} className="text-beige" />
+                </button>
                 {recipe.source_url && (
                   <a
                     href={recipe.source_url}
@@ -238,6 +248,13 @@ function RecipeDetailPage() {
         <AddToShoppingListModal
           onClose={() => setShowAddToList(false)}
           ingredients={recipe.ingredients || []}
+          recipeId={recipe.id}
+        />
+      )}
+
+      {showAddToMealPlan && (
+        <AddToMealPlanModal
+          onClose={() => setShowAddToMealPlan(false)}
           recipeId={recipe.id}
         />
       )}

@@ -25,15 +25,17 @@ def meal_plan_list(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def meal_plan_add(request):
-    """
-    Adds one or more of the user's own recipes to the meal plan, unplanned
-    (no date) — the "+" picker on the Meal Planning page, and the "Add to
-    meal plan" checkbox on the shopping-list modal, both land here.
-    Body: {"recipe_ids": [1, 2, 3]}.
-    """
+    raw_date = request.data.get('date')
+    try:
+        date = parse_date(raw_date) if raw_date else None
+    except (TypeError, ValueError):
+        date = None
+    if raw_date and date is None:
+        return Response({'error': 'Enter a valid date'}, status=400)
+
     recipe_ids = request.data.get('recipe_ids') or []
     recipes = Recipe.objects.filter(id__in=recipe_ids, owner=request.user)
-    created = [MealPlanEntry.objects.create(owner=request.user, recipe=recipe) for recipe in recipes]
+    created = [MealPlanEntry.objects.create(owner=request.user, recipe=recipe, date=date) for recipe in recipes]
     return Response(MealPlanEntrySerializer(created, many=True, context={'request': request}).data, status=201)
 
 
