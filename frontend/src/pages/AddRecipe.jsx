@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useGoBack } from '../hooks/useGoBack';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link2, Camera, Sparkles, PencilLine, ChevronRight } from 'lucide-react';
@@ -29,27 +29,41 @@ function AddRecipe() {
   // null = still choosing how to add the recipe
   const [mode, setMode] = useState(null);
   const [result, setResult] = useState(null);
-  const [extractedImageFile, setExtractedImageFile] = useState(null);
+  const [progress, setProgress] = useState(null);
+  const hasTyped = useRef(false);
 
   const goBack = useGoBack('/');
   const queryClient = useQueryClient();
 
-  const handleExtracted = (data, imageFile) => {
+  const handleExtracted = (data) => {
     setResult(data);
-    setExtractedImageFile(imageFile);
+    setProgress(null);
+  };
+
+  const handleProgress = (next, error) => {
+    if (next) {
+      setProgress(next);
+      return;
+    }
+    const keepTyped = hasTyped.current;
+    hasTyped.current = false;
+    setProgress((prev) => {
+      const hasContent = keepTyped || prev.recipe.title || prev.recipe.ingredients?.length;
+      return hasContent ? { ...prev, error } : null;
+    });
   };
 
   const handleChoose = (id) => {
     if (id === 'manual') {
       setResult(EMPTY_RECIPE);
-      setExtractedImageFile(null);
     }
     setMode(id);
   };
 
   const handleDiscard = () => {
+    setProgress(null);
     setResult(null);
-    setExtractedImageFile(null);
+    hasTyped.current = false;
     setMode(null);
   };
 
@@ -60,16 +74,19 @@ function AddRecipe() {
     goBack();
   };
 
+  const showForm = Boolean(result || progress);
+  const isManual = mode === 'manual';
+
   return (
     <div className="m-1">
-      {!result &&
+      {!showForm &&
       <DemoTip className="mb-1">
         AI extracts the full recipe automatically from a website link, a photo, or a
         description you type out. It can also take a video link and extract the recipe
         from the video description. Or choose Manual to fill it out yourself.
       </DemoTip>
     }
-    {result && mode !== 'manual' &&
+    {showForm && !isManual &&
       <DemoTip className="mb-1">
         It will automatically detect the recipe title, ingredients, and instructions. You can edit anything before saving. 
         It will also suggests a category and tags for the recipe for easy filtering.
@@ -103,19 +120,29 @@ function AddRecipe() {
             </ul>
           )}
 
-          {mode === 'photo' && <PhotoExtractForm onExtracted={handleExtracted} />}
-          {mode === 'url' && <UrlExtractForm onExtracted={handleExtracted} />}
-          {mode === 'prompt' && <PromptExtractForm onExtracted={handleExtracted} />}
+          <div className={progress ? 'hidden' : undefined}>
+            {mode === 'photo' && <PhotoExtractForm onExtracted={handleExtracted} onProgress={handleProgress} />}
+            {mode === 'url' && <UrlExtractForm onExtracted={handleExtracted} onProgress={handleProgress} />}
+            {mode === 'prompt' && <PromptExtractForm onExtracted={handleExtracted} onProgress={handleProgress} />}
+          </div>
+
         </>
       )}
 
-      {result && (
-        <RecipeReviewForm
-          initialData={result}
-          imageFile={extractedImageFile}
-          onSaved={handleSaved}
-          onDiscard={handleDiscard}
-        />
+      {showForm && (
+        <div onInput={() => { hasTyped.current = true; }}>
+          <RecipeReviewForm
+            initialData={isManual ? EMPTY_RECIPE : undefined}
+            incoming={isManual ? null : result ?? progress.recipe}
+            loading={!result && !progress.error}
+            statusMessage={progress?.message}
+            extractionError={progress?.error}
+            reservePhoto={mode === 'url' || mode === 'photo'}
+            imageFile={progress?.imageFile}
+            onSaved={handleSaved}
+            onDiscard={handleDiscard}
+          />
+        </div>
       )}
     </div>
   );

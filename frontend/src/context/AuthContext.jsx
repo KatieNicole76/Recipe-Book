@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react';
+import { serverFetch } from '../api';
 import { getStorageItem, setStorageItem, removeStorageItem } from '../utils/safeStorage';
 
 const AuthContext = createContext(null);
@@ -22,7 +23,7 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (user, password) => {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/token/`, {
+    const response = await serverFetch('/api/token/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: user, password }),
@@ -34,7 +35,7 @@ export function AuthProvider({ children }) {
 
     const data = await response.json();
 
-    const meResponse = await fetch(`${import.meta.env.VITE_API_URL}/api/users/me/`, {
+    const meResponse = await serverFetch('/api/users/me/', {
       headers: { Authorization: `Bearer ${data.access}` },
     });
     const me = meResponse.ok ? await meResponse.json() : {};
@@ -44,7 +45,7 @@ export function AuthProvider({ children }) {
 
   // No credentials — creates a fresh, isolated guest account on the spot.
   const loginDemo = async () => {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/demo-login/`, { method: 'POST' });
+    const response = await serverFetch('/api/demo-login/', { method: 'POST' });
     if (!response.ok) {
       throw new Error('Could not start the demo right now');
     }

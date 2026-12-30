@@ -3,8 +3,10 @@ import json
 import logging
 import os
 import tempfile
+import time
 import requests
 import anthropic
+import jiter
 import yt_dlp
 from urllib.parse import urlparse, urljoin
 from django.conf import settings
@@ -57,10 +59,6 @@ Use this exact schema:
 {{
   "title": string,
   "recipe_type": one of {RECIPE_TYPE_OPTIONS},
-  "steps": string (one per line, do not number the steps, when it mentions an ingredient,
-    use the exact name and amount from the ingredients list. Show the amount as a fraction instead of a decimal.
-    use the abbreviated unit from the ingredients list. If no amount is given, do not make one up.), if there are 
-    no steps do not invent any, just return an empty string
   "ingredients": [
     {{
       "name": string,
@@ -69,6 +67,10 @@ Use this exact schema:
       "notes": string (e.g. "chopped", "diced", or empty string)
     }}
   ],
+  "steps": string (one per line, do not number the steps, when it mentions an ingredient,
+    use the exact name and amount from the ingredients list. Show the amount as a fraction instead of a decimal.
+    use the abbreviated unit from the ingredients list. If no amount is given, do not make one up.), if there are 
+    no steps do not invent any, just return an empty string
   "tags": array of up to 5 short capitalized strings describing the recipe
     (e.g. cuisine, main ingredient)
 }}
@@ -101,7 +103,11 @@ def _call_claude_and_parse(content):
         messages=[{"role": "user", "content": content}],
     )
 
-    raw_text = response.content[0].text.strip()
+    return _parse_model_json(response.content[0].text)
+
+
+def _parse_model_json(raw_text):
+    raw_text = raw_text.strip()
 
     if raw_text.startswith('```'):
         raw_text = raw_text.split('```')[1]
@@ -124,6 +130,76 @@ def _call_claude_and_parse(content):
             except json.JSONDecodeError:
                 pass
         raise ValueError(f"Model did not return valid JSON: {e}\nRaw response: {raw_text}")
+
+
+# ---------- streaming ----------
+# The extract_* functions below are generators: they yield progress events
+# while they work and return the finished recipe dict. Events are
+#   {'type': 'status', 'message': str}     what's happening right now
+#   {'type': 'partial', 'recipe': dict}    the recipe as written so far
+PARTIAL_INTERVAL_SECONDS = 0.15
+
+
+def finish(events):
+    """Runs an extraction to the end, ignoring progress, and returns the recipe."""
+    while True:
+        try:
+            next(events)
+        except StopIteration as done:
+            return done.value
+
+
+def _status(message):
+    return {'type': 'status', 'message': message}
+
+
+def _partial(recipe):
+    return {'type': 'partial', 'recipe': recipe}
+
+
+def _parse_partial_json(text):
+    """Best-effort parse of JSON that is still being written, or None."""
+    start = text.find('{')
+    if start == -1:
+        return None
+    try:
+        parsed = jiter.from_json(text[start:].encode('utf-8'), partial_mode='trailing-strings')
+    except ValueError:
+        return None  # e.g. a closing code fence after the JSON
+    return parsed if isinstance(parsed, dict) else None
+
+
+def _finished_parts(recipe):
+    *finished, writing = recipe
+    parts = {field: recipe[field] for field in finished}
+    if writing == 'ingredients':
+        parts['ingredients'] = (recipe['ingredients'] or [])[:-1]
+    elif writing == 'steps':
+        parts['steps'] = (recipe['steps'] or '').rpartition('\n')[0]
+    return parts
+
+
+def _stream_claude_recipe(content):
+    """Like _call_claude_and_parse, but yields the recipe as it's written."""
+    text = ''
+    last_checked = 0
+    last_sent = {}
+    with client.messages.stream(
+        model="claude-sonnet-4-6",
+        max_tokens=2000,
+        messages=[{"role": "user", "content": content}],
+    ) as stream:
+        for chunk in stream.text_stream:
+            text += chunk
+            if time.monotonic() - last_checked < PARTIAL_INTERVAL_SECONDS:
+                continue
+            last_checked = time.monotonic()
+            recipe = _parse_partial_json(text)
+            parts = _finished_parts(recipe) if recipe else {}
+            if parts != last_sent:
+                yield _partial(parts)
+                last_sent = parts
+    return _parse_model_json(text)
 
 
 # ---------- shopping list categorization ----------
@@ -221,7 +297,8 @@ def extract_recipe_from_image(image_file, existing_tags=None):
         },
     ]
 
-    return _capitalize_tags(_call_claude_and_parse(content))
+    yield _status('Reading your photo...')
+    return _capitalize_tags((yield from _stream_claude_recipe(content)))
 
 
 # ---------- url fetching ----------
@@ -231,6 +308,7 @@ def extract_recipe_from_url(url, existing_tags=None, user_prompt=None):
     scraped visible text if no structured data is found.
     existing_tags: list of tag name strings already used by this user
     """
+    yield _status('Opening the page...')
     recipe_json_ld = fetch_json_ld_recipe(url)
     image_url = None
 
@@ -243,14 +321,18 @@ def extract_recipe_from_url(url, existing_tags=None, user_prompt=None):
             # shows up in the preview), but requests.get() rejects them
             # outright server-side, silently failing the save-time download.
             image_url = urljoin(url, image_url)
-        prompt_context = f"Here is structured recipe data from the page:\n\n{json.dumps(recipe_json_ld)}"
+        prompt_context = f"Here is structured recipe data from the page:\n\n{json.dumps(trim_json_ld_recipe(recipe_json_ld), ensure_ascii=False)}"
     else:
         page_text = fetch_page_text(url)[:15000]
         prompt_context = f"Here is the webpage content:\n\n{page_text}"
 
     prompt = build_extraction_prompt(existing_tags)
     content = _with_user_description(f"{prompt}\n\n{prompt_context}", user_prompt)
-    result = _call_claude_and_parse(content)
+
+    yield _status('Reading the recipe...')
+    if image_url:
+        yield _partial({'image_url': image_url})
+    result = yield from _stream_claude_recipe(content)
     result['image_url'] = image_url  # attach separately, not part of the LLM's job
 
     return _capitalize_tags(result)
@@ -297,7 +379,8 @@ def extract_recipe_from_prompt(text, existing_tags=None):
         "If they did not give a title, make up a short, plain one that fits.\n\n"
         f"Description:\n{text}"
     )
-    return _capitalize_tags(_call_claude_and_parse(content))
+    yield _status('Writing up your recipe...')
+    return _capitalize_tags((yield from _stream_claude_recipe(content)))
 
 
 # ---------- tiktok ----------
@@ -318,19 +401,20 @@ WHISPER_URL = 'https://api.openai.com/v1/audio/transcriptions'
 WHISPER_MAX_BYTES = 25 * 1024 * 1024  # OpenAI's upload limit
 
 
-def transcribe_tiktok_audio(url):
+def transcribe_tiktok_audio(url, info=None):
     """
     Best-effort: downloads the TikTok and sends it to OpenAI Whisper so
     recipes that are only spoken out loud (not in the caption) can still be
     extracted. Whisper accepts the mp4 directly, so no audio conversion is
-    needed. Returns the transcript text, or '' if there's no OPENAI_API_KEY,
+    needed. Pass info (from fetch_tiktok_info) to skip looking the video up
+    again. Returns the transcript text, or '' if there's no OPENAI_API_KEY,
     the video is too big, or anything fails — the import then falls back to
     caption-only.
     """
     if not settings.OPENAI_API_KEY:
         return ''
     try:
-        video_bytes = download_tiktok_video(url)
+        video_bytes = _download_small_tiktok(info) or download_tiktok_video(url)
         if len(video_bytes) > WHISPER_MAX_BYTES:
             logger.warning('TikTok video too large to transcribe (%d bytes): %s', len(video_bytes), url)
             return ''
@@ -346,6 +430,44 @@ def transcribe_tiktok_audio(url):
     except Exception as e:
         logger.warning('Could not transcribe TikTok audio for %s: %s', url, e)
         return ''
+
+
+def _smallest_format_id(info):
+    """
+    The smallest version of the video that has both picture and sound. The
+    audio-only formats are skipped on purpose: they're the background song,
+    not what the person is saying.
+    """
+    formats = [
+        f for f in info.get('formats') or []
+        if f.get('ext') == 'mp4' and f.get('filesize')
+        and f.get('vcodec') not in (None, 'none') and f.get('acodec') not in (None, 'none')
+    ]
+    return min(formats, key=lambda f: f['filesize'])['format_id'] if formats else None
+
+
+def _download_small_tiktok(info):
+    """
+    Downloads the smallest version using already-fetched metadata, for
+    transcription only (the saved video stays full quality). Returns None if
+    that isn't possible, so the caller can do a normal download instead.
+    """
+    format_id = _smallest_format_id(info or {})
+    if not format_id:
+        return None
+    try:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            ydl_opts = {
+                'quiet': True, 'noprogress': True, 'noplaylist': True,
+                'outtmpl': os.path.join(tmp_dir, 'video.%(ext)s'), 'format': format_id,
+            }
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                downloaded = ydl.process_ie_result(dict(info), download=True)
+                with open(ydl.prepare_filename(downloaded), 'rb') as f:
+                    return f.read()
+    except Exception as e:
+        logger.warning('Could not download the small TikTok version, using the full one: %s', e)
+        return None
 
 
 def download_tiktok_video(url):
@@ -425,18 +547,16 @@ def apply_tiktok_media(recipe, url, set_image=True):
         logger.warning('Could not download TikTok video for %s: %s', url, e)
 
 
-def extract_recipe_from_tiktok(url, existing_tags=None, user_prompt=None):
-    """
-    Feeds the video's caption, plus a transcript of what's said in it (when
-    OPENAI_API_KEY is set), into the same extraction pipeline used for
-    photos/URLs. If neither contains a recipe, this just comes back mostly
-    empty — the user types it up manually and the video/thumbnail/source
-    still get attached normally.
-    """
-    info = fetch_tiktok_info(url)
-    caption = info.get('description') or ''
-    transcript = transcribe_tiktok_audio(url)
+def _has_ingredients_and_steps(result):
+    has_ingredients = any((i.get('name') or '').strip() for i in result.get('ingredients') or [])
+    return has_ingredients and bool((result.get('steps') or '').strip())
 
+
+def _extract_tiktok_text(caption, transcript, existing_tags, user_prompt):
+    """
+    One extraction pass over a TikTok's caption, plus its transcript if given.
+    Returns None if the model didn't come back with usable JSON.
+    """
     prompt = build_extraction_prompt(existing_tags)
     source_text = f"Here is a TikTok video's caption:\n\n{caption}"
     if transcript:
@@ -450,17 +570,70 @@ def extract_recipe_from_tiktok(url, existing_tags=None, user_prompt=None):
         )
     content = _with_user_description(f"{prompt}\n\n{source_text}", user_prompt)
     try:
-        result = _call_claude_and_parse(content)
+        return (yield from _stream_claude_recipe(content))
     except ValueError:
         # A blank/near-empty/non-recipe caption occasionally makes the model
         # break format entirely (explaining itself instead of returning
         # JSON) rather than cleanly returning the empty-but-valid schema it
         # usually does — either way this just means "no recipe here", not a
-        # real failure, so fall back to the same empty shape.
+        # real failure.
+        return None
+
+
+def _combine_passes(first, second):
+    combined = {**first, **{field: value for field, value in second.items() if value}}
+    if first.get('ingredients') and 'steps' not in second:
+        combined['ingredients'] = first['ingredients']
+    if first.get('steps'):
+        combined['steps'] = first['steps']
+    return combined
+
+
+def extract_recipe_from_tiktok(url, existing_tags=None, user_prompt=None):
+    """
+    Tries the video's caption (and anything the user typed) first. Only if
+    that doesn't give both ingredients and steps does it download and
+    transcribe the video, since that's slow, and extract again from the
+    caption and transcript together. If neither contains a recipe, this just
+    comes back mostly empty — the user types it up manually and the
+    video/thumbnail/source still get attached normally.
+    """
+    yield _status('Finding the video...')
+    info = fetch_tiktok_info(url)
+    image_url = info.get('thumbnail')
+    source_url = info.get('webpage_url') or url
+    yield _partial({'image_url': image_url, 'source_url': source_url})
+    caption = (info.get('description') or '').strip()
+
+    result = None
+    if caption or user_prompt:
+        yield _status('Reading the caption...')
+        result = yield from _extract_tiktok_text(caption, '', existing_tags, user_prompt)
+
+    if not result or not _has_ingredients_and_steps(result):
+        if result:
+            yield _partial(_capitalize_tags(result))
+        yield _status('Listening to the video...')
+        transcript = transcribe_tiktok_audio(url, info)
+        if transcript:
+            yield _status('Writing up what was said...')
+            second = None
+            events = _extract_tiktok_text(caption, transcript, existing_tags, user_prompt)
+            while True:
+                try:
+                    event = next(events)
+                except StopIteration as done:
+                    second = done.value
+                    break
+                yield _partial(_combine_passes(result or {}, event['recipe']))
+            # Keep whatever the caption gave us if the second pass fails.
+            result = second or result
+
+    if not result:
         result = {'title': None, 'recipe_type': 'other', 'steps': '', 'ingredients': [], 'tags': []}
 
-    result['image_url'] = info.get('thumbnail')  # reuses the existing image-from-URL download path
-    result['source_url'] = info.get('webpage_url') or url
+    result['image_url'] = image_url  # reuses the existing image-from-URL download path
+    result['source_url'] = source_url
 
     return _capitalize_tags(result)
 
@@ -496,6 +669,33 @@ def fetch_json_ld_recipe(url):
                 return item
 
     return None
+
+
+# The only parts of a site's recipe data the extraction uses. The rest
+# (reviews, nutrition, author, video, image lists...) is just more to read.
+JSON_LD_FIELDS = (
+    'name', 'recipeIngredient', 'ingredients', 'recipeInstructions',
+    'recipeCategory', 'recipeCuisine', 'keywords',
+)
+
+
+def _trim_instructions(value):
+    """Drops per-step images/links, keeping step text and section names."""
+    if isinstance(value, list):
+        return [_trim_instructions(v) for v in value]
+    if isinstance(value, dict):
+        kept = {k: _trim_instructions(v) for k, v in value.items() if k in ('name', 'text', 'itemListElement')}
+        return kept or value  # unfamiliar shape: leave it alone
+    return value
+
+
+def trim_json_ld_recipe(recipe):
+    trimmed = {k: recipe[k] for k in JSON_LD_FIELDS if recipe.get(k)}
+    has_ingredients = 'recipeIngredient' in trimmed or 'ingredients' in trimmed
+    if not has_ingredients or 'recipeInstructions' not in trimmed:
+        return recipe  # something's in an unusual place, so send everything
+    trimmed['recipeInstructions'] = _trim_instructions(trimmed['recipeInstructions'])
+    return trimmed
 
 
 def fetch_page_text(url):

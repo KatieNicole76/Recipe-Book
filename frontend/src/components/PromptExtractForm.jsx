@@ -1,36 +1,21 @@
 import { useState } from 'react';
-import { apiFetch } from '../api';
+import { useRecipeExtraction } from '../hooks/useRecipeExtraction';
 import ErrorText from './ErrorText';
 
-// onExtracted(data, imageFile) — imageFile is always null here, since a
-// typed-out recipe has no photo until the user adds one in the review form.
-function PromptExtractForm({ onExtracted }) {
+function PromptExtractForm({ onExtracted, onProgress }) {
   const [prompt, setPrompt] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const { extract, loading, error } = useRecipeExtraction({
+    onProgress,
+    onExtracted,
+    fallbackError: 'Could not turn that into a recipe',
+  });
 
   const handleSubmit = async () => {
     if (!prompt.trim()) return;
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiFetch('/api/recipes/extract-prompt/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt }),
-      });
-      if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.error || 'Could not turn that into a recipe');
-      }
-      const data = await response.json();
-      onExtracted(data, null);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    await extract('/api/recipes/extract-prompt/', {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt }),
+    });
   };
 
   return (
