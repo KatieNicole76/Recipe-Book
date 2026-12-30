@@ -4,15 +4,11 @@ export function fetchMealPlan() {
   return apiFetchJson('/api/recipes/meal-plan/');
 }
 
-/**
- * Adds one or more of the user's own recipes to the meal plan, unplanned
- * (no day assigned yet).
- */
-export async function addToMealPlan(recipeIds) {
+export async function addToMealPlan(recipeIds, date = null) {
   const response = await apiFetch('/api/recipes/meal-plan/add/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ recipe_ids: recipeIds }),
+    body: JSON.stringify({ recipe_ids: recipeIds, date }),
   });
   if (!response.ok) throw new Error('Could not add to meal plan');
   return response.json();
