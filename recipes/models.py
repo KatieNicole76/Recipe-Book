@@ -164,3 +164,14 @@ class MealPlanEntry(models.Model):
 
     def __str__(self):
         return f"{self.recipe.title} ({self.date or 'unplanned'})"
+
+
+class AccountRequest(models.Model):
+    name = models.CharField(max_length=100)
+    username = models.CharField(max_length=150)
+    password_hash = models.CharField(max_length=128)
+    code = models.CharField(max_length=6)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.username})"

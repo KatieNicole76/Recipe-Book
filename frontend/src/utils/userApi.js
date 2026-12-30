@@ -1,6 +1,6 @@
 import { apiFetch } from '../api';
 
-async function parseErrorOrThrow(response, fallbackMessage) {
+export async function parseErrorOrThrow(response, fallbackMessage) {
   if (response.ok) return;
   const errData = await response.json().catch(() => ({}));
   const messages = Object.values(errData).flat().join(' | ');
