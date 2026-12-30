@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
 
-UNIT_OPTIONS = ['tsp', 'tbsp', 'cup', 'fl_oz', 'g', 'oz', 'pinch', 'piece', 'can', 'package', 'whole', '']
+UNIT_OPTIONS = ['tsp', 'tbsp', 'cup', 'fl_oz', 'g', 'oz', 'lb', 'pinch', 'piece', 'can', 'package', 'whole', '']
 RECIPE_TYPE_OPTIONS = ['dinner', 'lunch', 'breakfast', 'dessert', 'snack', 'side', 'other']
 SHOPPING_CATEGORY_OPTIONS = [
     'frozen', 'produce', 'dairy', 'meat_seafood', 'bakery',
@@ -79,6 +79,8 @@ Rules:
 - If a field is illegible or missing, use null (or empty string for text fields) rather than guessing.
 - For amount, convert fractions to decimals (e.g. "1 1/2" becomes 1.5). If no clear number, use null.
 - For unit, pick the closest match from the allowed list. If none fit, attempt to convert to one that will. If you cannot, use "".
+- Pounds ("lb", "lbs", "pound") use the unit "lb" with the amount unchanged (e.g. "1 lb" is amount 1, unit "lb").
+- Never change a unit without also converting its amount to match.
 - Preserve the original step wording as closely as possible rather than paraphrasing.
 - {tag_guidance}
 - Keep tags short (1-3 words each), capitalized, and genuinely useful for filtering, don't pad the list just to reach 5." 

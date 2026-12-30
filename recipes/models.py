@@ -57,6 +57,7 @@ class Ingredient(models.Model):
         ('fl_oz', 'Fluid Ounce'),
         ('g', 'Gram'),
         ('oz', 'Ounce'),
+        ('lb', 'Pound'),
         ('pinch', 'Pinch'),
         ('piece', 'Piece'),
         ('can', 'Can'),
