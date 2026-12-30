@@ -57,7 +57,7 @@ function LoginPage() {
           type="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="w-full input-field mb-4 mt-1"
+          className="w-full input-field mb-2 mt-1"
           autoFocus
           id="username"
           autoComplete="username"
