@@ -9,8 +9,8 @@ class IngredientInline(admin.TabularInline):
 
 @admin.register(Recipe)
 class RecipeAdmin(admin.ModelAdmin):
-    list_display = ('title', 'recipe_type', 'is_meal_preppable', 'created_at')
-    list_filter = ('recipe_type', 'is_meal_preppable', 'tags')
+    list_display = ('title', 'recipe_type', 'created_at')
+    list_filter = ('recipe_type', 'tags')
     search_fields = ('title',)
     inlines = [IngredientInline]
 

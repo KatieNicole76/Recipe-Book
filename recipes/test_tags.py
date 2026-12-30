@@ -80,7 +80,7 @@ class TagTests(TestCase):
         quick = self.cook.tags.create(name='Quick')
         self.other.tags.create(name='New')
         data = {
-            'title': 'Eggs', 'steps': 'Boil', 'recipe_type': 'other', 'is_meal_preppable': False,
+            'title': 'Eggs', 'steps': 'Boil', 'recipe_type': 'other',
             'ingredients': [], 'tag_names': ['quick', 'New'],
         }
         saved = self.api.post('/api/recipes/save/', data, format='json').json()

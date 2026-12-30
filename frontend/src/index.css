@@ -132,6 +132,19 @@ html, body, #root {
   letter-spacing: 0.04em;
 }
 
+@utility btn-xs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: calc(var(--spacing) * 3.5);
+  padding-inline: calc(var(--spacing) * 1.5);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
 @utility btn-icon {
   display: inline-flex;
   align-items: center;

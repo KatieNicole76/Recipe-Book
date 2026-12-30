@@ -22,10 +22,6 @@ export function roundAmount(amount) {
   return Math.round(parseFloat(amount) * 100) / 100;
 }
 
-// Units that are countable nouns and read badly unpluralized ("8 piece").
-// Abbreviations (tsp, tbsp, fl_oz, g, oz) and "whole" (an adjective, not a
-// noun — "2 whole chickens" pluralizes the food, not the unit) are left
-// alone, matching normal recipe-writing convention.
 const PLURAL_UNITS = {
   cup: 'cups',
   pinch: 'pinches',

@@ -6,7 +6,6 @@ DEMO_RECIPES = [
     {
         'title': 'Lemon Garlic Sheet Pan Chicken',
         'recipe_type': 'dinner',
-        'is_meal_preppable': True,
         'tag_names': ['Chicken', 'Sheet pan', 'Weeknight', 'Gluten-free'],
         'ingredients': [
             _ingredient('chicken thighs', '6', 'whole', 'bone-in, skin-on'),
@@ -30,7 +29,6 @@ DEMO_RECIPES = [
     {
         'title': 'Creamy Tomato Basil Soup',
         'recipe_type': 'lunch',
-        'is_meal_preppable': True,
         'tag_names': ['Soup', 'Vegetarian', 'One-pot'],
         'ingredients': [
             _ingredient('butter', '2', 'tbsp'),
@@ -98,7 +96,6 @@ DEMO_RECIPES = [
     {
         'title': 'Blueberry Overnight Oats',
         'recipe_type': 'breakfast',
-        'is_meal_preppable': True,
         'tag_names': ['No-cook', 'Vegetarian', 'Make-ahead'],
         'ingredients': [
             _ingredient('rolled oats', '1', 'cup'),

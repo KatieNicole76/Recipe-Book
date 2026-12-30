@@ -1,17 +1,6 @@
 import { useRef } from 'react';
 
-/**
- * Shared "Choose" button + hidden file input + filename row, used wherever
- * the user picks a recipe photo.
- *
- * Props:
- * - file: the newly-selected File, if any
- * - hasExisting: true if there's already a photo (e.g. editing a recipe)
- *   even though no new file has been chosen yet — shows "Current photo"
- *   instead of "No photo selected"
- * - onChange(file): called with the newly-selected File
- */
-function PhotoPicker({ file, hasExisting = false, onChange }) {
+function PhotoPicker({ file, hasExisting = false, onChange, onCrop }) {
   const inputRef = useRef(null);
 
   const handleChange = (e) => {
@@ -25,13 +14,24 @@ function PhotoPicker({ file, hasExisting = false, onChange }) {
       <button
         type="button"
         onClick={() => inputRef.current.click()}
-        className="btn-sm bg-blue hover:bg-blue-dark text-beige rounded-xl cursor-pointer"
+        className="btn-xs bg-blue hover:bg-blue-dark text-beige rounded-xl cursor-pointer"
       >
         Choose
       </button>
-      <p className="text-dark-green text-body-2 opacity-70 truncate max-w-[200px]">
-        {file ? file.name : hasExisting ? 'Current photo' : 'No photo selected'}
-      </p>
+      {onCrop && (
+        <button
+          type="button"
+          onClick={onCrop}
+          className="btn-xs border border-blue text-blue hover:bg-white/50 rounded-xl cursor-pointer"
+        >
+          Crop
+        </button>
+      )}
+      {(file || !hasExisting) && (
+        <p className="text-dark-green text-body-2 opacity-70 truncate max-w-[200px]">
+          {file ? file.name : 'No photo selected'}
+        </p>
+      )}
     </div>
   );
 }
