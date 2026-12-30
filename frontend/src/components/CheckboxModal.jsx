@@ -100,7 +100,7 @@ function CheckboxModal({
                   onChange={(e) => setNewValue(e.target.value)}
                   onKeyDown={handleNewKeyDown}
                   autoFocus
-                  className="flex-1 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+                  className="flex-1 input-field-sm"
                 />
                 <button
                   type="button"

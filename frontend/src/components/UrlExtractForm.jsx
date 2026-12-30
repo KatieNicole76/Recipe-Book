@@ -32,7 +32,7 @@ function UrlExtractForm({ onExtracted, onProgress }) {
         aria-label="Recipe URL"
         value={url}
         onChange={(e) => setUrl(e.target.value)}
-        className="w-full p-1 rounded-lg bg-white box-border text-body-1 placeholder:text-gray-400 mt-2"
+        className="w-full input-field mt-2"
       />
 
       {showPrompt ? (
@@ -57,7 +57,7 @@ function UrlExtractForm({ onExtracted, onProgress }) {
             onChange={(e) => setPrompt(e.target.value)}
             rows={5}
             maxLength={5000}
-            className="w-full p-1 rounded-lg bg-white box-border text-body-1 placeholder:text-gray-400 mt-0.5 resize-y"
+            className="w-full input-field mt-0.5 resize-y"
           />
         </>
       ) : (

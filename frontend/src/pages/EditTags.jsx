@@ -45,7 +45,7 @@ function EditTags() {
                 type="text"
                 value={tag.name}
                 disabled
-                className="flex-1 p-1 text-body-2 rounded-lg bg-white box-border text-dark-green"
+                className="flex-1 input-field-sm text-dark-green"
               />
               <button
                 type="button"

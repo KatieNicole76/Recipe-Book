@@ -57,7 +57,7 @@ function LoginPage() {
           type="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4 mt-1"
+          className="w-full input-field mb-4 mt-1"
           autoFocus
           id="username"
           autoComplete="username"
@@ -69,7 +69,7 @@ function LoginPage() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4 mt-1"
+          className="w-full input-field mb-4 mt-1"
           id="password"
           autoComplete="current-password"
         />

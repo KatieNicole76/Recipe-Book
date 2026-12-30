@@ -408,7 +408,7 @@ function ShoppingList() {
             onChange={(e) => setNewListName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleCreateList()}
             autoFocus
-            className="flex-1 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+            className="flex-1 input-field-sm"
           />
           <button
             type="button"
@@ -531,7 +531,7 @@ function ShoppingList() {
             value={itemInput}
             onChange={(e) => setItemInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleAddItem()}
-            className="flex-1 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+            className="flex-1 input-field-sm"
           />
           <button
             type="button"

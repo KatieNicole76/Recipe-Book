@@ -22,6 +22,17 @@ export default defineConfig([
     plugins: { local },
     rules: {
       'local/no-comments': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXOpeningElement[name.name=/^(input|textarea)$/]:not(:has(JSXAttribute[name.name='type'][value.value=/^(checkbox|radio|file|hidden|range|color)$/])):not(:has(JSXAttribute[name.name='className'] Literal[value=/input-field/])):not(:has(JSXAttribute[name.name='className'] TemplateElement[value.raw=/input-field/]))",
+          message: 'Size text inputs with the input-field class, or input-field-sm for compact rows.',
+        },
+        {
+          selector: "JSXAttribute[name.name='className'] :matches(Literal[value=/^(?=.*input-field)(?=.*(^| )(p|py|text-body|text-h)-[0-9])/], TemplateElement[value.raw=/^(?=.*input-field)(?=.*(^| )(p|py|text-body|text-h)-[0-9])/])",
+          message: 'Do not override the padding or text size set by input-field or input-field-sm.',
+        },
+      ],
     },
   },
 ])

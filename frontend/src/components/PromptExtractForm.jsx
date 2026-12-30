@@ -27,7 +27,7 @@ function PromptExtractForm({ onExtracted, onProgress }) {
         onChange={(e) => setPrompt(e.target.value)}
         rows={6}
         maxLength={5000}
-        className="w-full p-1 rounded-lg bg-white box-border text-body-1 placeholder:text-gray-400 mt-2 resize-y"
+        className="w-full input-field mt-2 resize-y"
       />
 
       <ErrorText>{error}</ErrorText>

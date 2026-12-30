@@ -9,15 +9,15 @@ function CustomSelect({ value, onChange, options, labelFor, placeholder = 'Selec
   };
   const getValue = (opt) => (typeof opt === 'object' ? opt.value : opt);
 
-  const triggerPadding = size === 'compact' ? 'py-1 px-2' : 'p-2';
-  const triggerText = size === 'compact' ? 'text-body-2' : 'text-body-1';
+  const triggerField = size === 'compact' ? 'input-field-sm' : 'input-field';
+  const itemText = size === 'compact' ? 'text-body-2' : 'text-body-1';
   const itemPadding = size === 'compact' ? 'px-2 py-1' : 'px-3 py-2';
 
   return (
     <Select.Root value={value} onValueChange={onChange}>
       <Select.Trigger
         aria-label={ariaLabel}
-        className={`w-full ${triggerPadding} rounded-lg bg-white flex items-center justify-between cursor-pointer ${triggerText}`}
+        className={`w-full ${triggerField} flex items-center justify-between cursor-pointer`}
       >
         <Select.Value placeholder={placeholder} />
         <Select.Icon>
@@ -39,7 +39,7 @@ function CustomSelect({ value, onChange, options, labelFor, placeholder = 'Selec
               <Select.Item
                 key={getValue(opt)}
                 value={getValue(opt)}
-                className={`${itemPadding} rounded-md ${triggerText} text-dark-green cursor-pointer outline-none flex items-center justify-between data-[highlighted]:bg-beige`}
+                className={`${itemPadding} rounded-md ${itemText} text-dark-green cursor-pointer outline-none flex items-center justify-between data-[highlighted]:bg-beige`}
               >
                 <Select.ItemText>{getLabel(opt)}</Select.ItemText>
                 <Select.ItemIndicator>

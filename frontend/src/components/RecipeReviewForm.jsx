@@ -342,7 +342,7 @@ function RecipeReviewForm({
               value={sourceUrlInput}
               onChange={(e) => setSourceUrlInput(e.target.value)}
               autoFocus
-              className="flex-1 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+              className="flex-1 input-field-sm"
             />
             <button
               type="button"
@@ -371,7 +371,7 @@ function RecipeReviewForm({
         type="text"
         value={result.title || ''}
         onChange={(e) => updateField('title', e.target.value)}
-        className={`w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4 ${loading && !result.title ? PENDING : ''}`}
+        className={`w-full input-field mb-4 ${loading && !result.title ? PENDING : ''}`}
       />
 
       <label className="block mb-0.5 ml-0.5 text-body-2 text-dark-green">Recipe Type</label>
@@ -446,7 +446,7 @@ function RecipeReviewForm({
                     aria-label="Amount"
                     defaultValue={unitConversion(ing.amount)}
                     onBlur={(e) => updateIngredient(index, 'amount', parseAmountInput(e.target.value))}
-                    className="w-8 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+                    className="w-8 input-field-sm"
                   />
                   <div className="w-20">
                     <CustomSelect
@@ -473,7 +473,7 @@ function RecipeReviewForm({
                   aria-label="Ingredient name"
                   value={ing.name || ''}
                   onChange={(e) => updateIngredient(index, 'name', e.target.value)}
-                  className="w-full p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400 mb-1"
+                  className="w-full input-field-sm mb-1"
                 />
 
                 <input
@@ -482,7 +482,7 @@ function RecipeReviewForm({
                   aria-label="Notes"
                   value={ing.notes || ''}
                   onChange={(e) => updateIngredient(index, 'notes', e.target.value)}
-                  className="w-full p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+                  className="w-full input-field-sm"
                 />
               </motion.div>
             )}
@@ -501,7 +501,7 @@ function RecipeReviewForm({
         onChange={handleStepsChange}
         onSelect={rememberCaret}
         rows={8}
-        className={`w-full p-2 text-body-1 rounded-lg bg-white box-border font-mono ${loading && !result.steps ? PENDING : ''}`}
+        className={`w-full input-field font-mono ${loading && !result.steps ? PENDING : ''}`}
       />
 
       <ErrorText>{saveError}</ErrorText>

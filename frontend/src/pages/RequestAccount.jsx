@@ -64,7 +64,7 @@ function RequestAccount() {
               value={values[key]}
               onChange={(e) => setValues((current) => ({ ...current, [key]: e.target.value }))}
               required
-              className="w-full p-2 text-body-1 rounded-lg bg-white box-border"
+              className="w-full input-field"
             />
           </div>
         ))}

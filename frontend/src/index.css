@@ -76,4 +76,32 @@ html, body, #root {
   letter-spacing: 0.1em;
 }
 
+@utility input-field {
+  box-sizing: border-box;
+  padding: var(--spacing);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.04em;
 
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+}
+
+@utility input-field-sm {
+  box-sizing: border-box;
+  padding: var(--spacing);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+}
