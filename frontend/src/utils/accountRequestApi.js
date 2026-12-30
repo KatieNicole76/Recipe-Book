@@ -9,7 +9,6 @@ export async function submitAccountRequest(data) {
   });
   if (response.status === 429) throw new Error('Too many requests from this connection. Try again later');
   await parseErrorOrThrow(response, 'Could not request an account');
-  return response.json();
 }
 
 export async function fetchPendingAccounts() {

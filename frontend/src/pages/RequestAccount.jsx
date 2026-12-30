@@ -15,7 +15,7 @@ function RequestAccount() {
   const [values, setValues] = useState({ name: '', username: '', password: '', confirmPassword: '' });
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [code, setCode] = useState(null);
+  const [sent, setSent] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -28,8 +28,8 @@ function RequestAccount() {
     setSubmitting(true);
     try {
       const { name, username, password } = values;
-      const result = await submitAccountRequest({ name, username, password });
-      setCode(result.code);
+      await submitAccountRequest({ name, username, password });
+      setSent(true);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -37,15 +37,11 @@ function RequestAccount() {
     }
   };
 
-  if (code) {
+  if (sent) {
     return (
       <div className="m-2 text-center text-dark-green">
         <h1 className="text-h2 mt-6 mb-3">Request sent</h1>
-        <p className="text-body-1">Give Katie this code to confirm the request is really from you:</p>
-        <p className="text-h1 text-blue my-4">{code}</p>
-        <p className="text-body-1 mb-4">
-          Save it now, because it won't be shown again. You can log in once Katie approves your account.
-        </p>
+        <p className="text-body-1 mb-4">You can log in once Katie approves your account.</p>
         <Link to="/login" className="text-blue text-body-1 underline">Back to log in</Link>
       </div>
     );
@@ -55,7 +51,7 @@ function RequestAccount() {
     <div className="m-1">
       <PageHeader title="New Account" backTo="/login" />
       <p className="text-dark-green text-body-1 mb-3">
-        Every new account needs Katie's approval. Talk to Katie before you request one.
+        Katie has to approve new accounts.
       </p>
 
       <form onSubmit={handleSubmit}>

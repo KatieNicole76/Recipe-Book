@@ -49,7 +49,6 @@ class AccountRequestTests(APITestCase):
     def test_request_does_not_create_a_login(self):
         response = self.submit()
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(set(response.data), {'code'})
         self.assertFalse(User.objects.filter(username='sue').exists())
         self.assertEqual(self.log_in().status_code, 401)
 
@@ -59,13 +58,12 @@ class AccountRequestTests(APITestCase):
         self.client.force_authenticate(self.admin)
         listed = self.client.get(PENDING_URL).data[0]
         self.assertEqual(
-            set(listed), {'id', 'name', 'username', 'code', 'created_at', 'username_taken'}
+            set(listed), {'id', 'name', 'username', 'created_at'}
         )
 
     def test_approved_person_can_log_in_as_a_regular_user(self):
-        code = self.submit(is_superuser=True, is_staff=True).data['code']
+        self.submit(is_superuser=True, is_staff=True)
         self.client.force_authenticate(self.admin)
-        self.assertEqual(self.client.get(PENDING_URL).data[0]['code'], code)
         self.assertEqual(self.approve(AccountRequest.objects.get()).status_code, 201)
         self.client.force_authenticate(None)
 
@@ -94,15 +92,34 @@ class AccountRequestTests(APITestCase):
             self.assertEqual(self.client.delete(f'{url}/deny/').status_code, status)
         self.assertEqual(AccountRequest.objects.count(), 1)
 
-    def test_taken_username_is_only_revealed_to_the_admin(self):
-        taken = self.submit(username='Member')
-        self.assertEqual(taken.status_code, 201)
-        self.assertEqual(set(taken.data), {'code'})
+    def test_taken_username_is_rejected_before_reaching_the_admin(self):
+        self.submit()
+        for username in ['Member', 'SUE']:
+            with self.subTest(username):
+                response = self.submit(username=username)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.data['username'], ['That username is already taken'])
+        self.assertEqual(AccountRequest.objects.count(), 1)
 
+    def test_simultaneous_requests_cannot_share_a_username(self):
+        self.submit()
+        with patch('recipes.account_requests.username_unavailable', return_value=False):
+            self.assertEqual(self.submit(username='Sue').status_code, 400)
+        self.assertEqual(AccountRequest.objects.count(), 1)
+
+    def test_username_is_free_again_after_denial_or_expiry(self):
+        self.submit()
+        AccountRequest.objects.all().delete()
+        self.assertEqual(self.submit().status_code, 201)
+        AccountRequest.objects.update(created_at=timezone.now() - REQUEST_MAX_AGE - timedelta(days=1))
+        self.assertEqual(self.submit().status_code, 201)
+
+    def test_approval_never_replaces_a_user_added_in_the_meantime(self):
+        self.submit()
+        User.objects.create_user('Sue', password='different-Pass-55')
         self.client.force_authenticate(self.admin)
-        self.assertTrue(self.client.get(PENDING_URL).data[0]['username_taken'])
         self.assertEqual(self.approve(AccountRequest.objects.get()).status_code, 409)
-        self.assertEqual(User.objects.count(), 2)
+        self.assertEqual(User.objects.filter(username__iexact='sue').count(), 1)
 
     def test_bad_details_are_rejected(self):
         for changes in [

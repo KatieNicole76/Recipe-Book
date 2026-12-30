@@ -55,10 +55,6 @@ function PendingAccounts() {
   return (
     <div className="m-1">
       <PageHeader title="Pending Accounts" backTo="/" />
-      <p className="text-dark-green text-body-1 mb-3">
-        Only approve someone if the code they gave you matches the one here.
-      </p>
-
       <ErrorText>{isError ? error.message : approveError}</ErrorText>
 
       {isPending && <p className="text-dark-green text-body-1 text-center">Loading...</p>}
@@ -69,24 +65,15 @@ function PendingAccounts() {
       <div className="flex flex-col gap-2">
         {requests.map((request) => (
           <div key={request.id} className="bg-white rounded-lg p-2 text-dark-green">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-h4 break-words">{request.name}</p>
-                <p className="text-body-2 break-all">Username: {request.username}</p>
-                <p className="text-body-2">Requested {new Date(request.created_at).toLocaleString()}</p>
-              </div>
-              <p className="text-h3 text-blue shrink-0" aria-label={`Code ${request.code}`}>{request.code}</p>
-            </div>
-
-            {request.username_taken && (
-              <ErrorText>This username is taken. Deny it and ask them to pick another.</ErrorText>
-            )}
+            <p className="text-h4 break-words">{request.name}</p>
+            <p className="text-body-2 break-all">Username: {request.username}</p>
+            <p className="text-body-2">Requested {new Date(request.created_at).toLocaleString()}</p>
 
             <div className="flex gap-1 mt-2">
               <button
                 type="button"
                 onClick={() => handleApprove(request.id)}
-                disabled={approvingId !== null || request.username_taken}
+                disabled={approvingId !== null}
                 aria-label={`Approve ${request.name}`}
                 className="flex-1 bg-blue hover:bg-blue-dark text-beige text-body-1 py-1 rounded-full font-bold cursor-pointer disabled:opacity-50"
               >

@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models.functions import Lower
 
 
 class Tag(models.Model):
@@ -170,8 +171,12 @@ class AccountRequest(models.Model):
     name = models.CharField(max_length=100)
     username = models.CharField(max_length=150)
     password_hash = models.CharField(max_length=128)
-    code = models.CharField(max_length=6)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(Lower('username'), name='unique_requested_username'),
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.username})"

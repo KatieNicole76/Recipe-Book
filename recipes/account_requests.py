@@ -1,5 +1,4 @@
 import logging
-import secrets
 from datetime import timedelta
 
 from django.contrib.auth.hashers import make_password
@@ -23,9 +22,7 @@ logger = logging.getLogger(__name__)
 
 MAX_PENDING_REQUESTS = 50
 REQUEST_MAX_AGE = timedelta(days=30)
-CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-CODE_LENGTH = 6
-USERNAME_TAKEN = 'That username is already taken. Deny this request and ask them to pick another'
+USERNAME_TAKEN = 'That username is already taken'
 
 
 class IsSuperuser(BasePermission):
@@ -43,6 +40,8 @@ class AccountRequestSerializer(serializers.Serializer):
     def validate_username(self, value):
         if value.lower().startswith('demo_'):
             raise serializers.ValidationError('Usernames can\'t start with "demo_"')
+        if username_unavailable(value):
+            raise serializers.ValidationError(USERNAME_TAKEN)
         return value
 
     def validate(self, attrs):
@@ -62,12 +61,12 @@ def delete_expired_requests():
     AccountRequest.objects.filter(created_at__lt=timezone.now() - REQUEST_MAX_AGE).delete()
 
 
-def generate_code():
-    return ''.join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
-
-
 def username_exists(username):
     return User.objects.filter(username__iexact=username).exists()
+
+
+def username_unavailable(username):
+    return username_exists(username) or pending_requests().filter(username__iexact=username).exists()
 
 
 def serialize_request(account_request):
@@ -75,9 +74,7 @@ def serialize_request(account_request):
         'id': account_request.id,
         'name': account_request.name,
         'username': account_request.username,
-        'code': account_request.code,
         'created_at': account_request.created_at,
-        'username_taken': username_exists(account_request.username),
     }
 
 
@@ -96,13 +93,16 @@ class AccountRequestCreateView(APIView):
             return Response({'error': 'New accounts can\'t be requested right now'}, status=503)
 
         fields = serializer.validated_data
-        account_request = AccountRequest.objects.create(
-            name=fields['name'],
-            username=fields['username'],
-            password_hash=make_password(fields['password']),
-            code=generate_code(),
-        )
-        return Response({'code': account_request.code}, status=201)
+        try:
+            with transaction.atomic():
+                AccountRequest.objects.create(
+                    name=fields['name'],
+                    username=fields['username'],
+                    password_hash=make_password(fields['password']),
+                )
+        except IntegrityError:
+            return Response({'username': [USERNAME_TAKEN]}, status=400)
+        return Response(status=201)
 
 
 class PendingAccountRequestListView(APIView):
