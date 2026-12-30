@@ -18,7 +18,8 @@ import dj_database_url
 
 load_dotenv()
 ANTHROPIC_API_KEY = os.getenv('ANTHROPIC_API_KEY')
-# Optional: used to transcribe TikTok audio (OpenAI Whisper). If unset,
+# Optional: used to transcribe TikTok audio (OpenAI Whisper) when the caption
+# doesn't have the full recipe. If unset,
 # TikTok imports just use the caption like before.
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 

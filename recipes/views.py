@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
 from django.core.files.base import ContentFile
+from django.http import StreamingHttpResponse
 from django.utils import timezone
 
 from rest_framework import status
@@ -20,6 +21,7 @@ from .services import (
     extract_recipe_from_url,
     extract_recipe_from_tiktok,
     extract_recipe_from_prompt,
+    finish,
     is_tiktok_url,
     fetch_tiktok_info,
     apply_tiktok_media,
@@ -41,6 +43,44 @@ def _user_tag_names(user):
     )
 
 
+def _extraction_response(request, events, describe_error):
+    """
+    Runs an extraction. With ?stream=1 the response is one JSON event per
+    line (status / partial, then result or error) so the page can show the
+    recipe as it's written; otherwise it's the finished recipe as plain JSON.
+    describe_error(exc) returns the message to show, or None if unexpected.
+    """
+    if request.query_params.get('stream') != '1':
+        try:
+            return Response(finish(events), status=status.HTTP_200_OK)
+        except Exception as e:
+            message = describe_error(e)
+            if message is None:
+                raise
+            return Response({'error': message}, status=status.HTTP_502_BAD_GATEWAY)
+
+    def lines():
+        try:
+            for event in _with_result(events):
+                yield json.dumps(event) + '\n'
+        except Exception as e:
+            message = describe_error(e)
+            if message is None:
+                logger.exception('Recipe extraction failed')
+                message = 'Something went wrong. Please try again.'
+            yield json.dumps({'type': 'error', 'error': message}) + '\n'
+
+    response = StreamingHttpResponse(lines(), content_type='application/x-ndjson')
+    response['Cache-Control'] = 'no-cache'
+    response['X-Accel-Buffering'] = 'no'  # ask proxies to pass lines on right away
+    return response
+
+
+def _with_result(events):
+    recipe = yield from events
+    yield {'type': 'result', 'recipe': recipe}
+
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def extract_recipe(request):
@@ -51,12 +91,14 @@ def extract_recipe(request):
     if not check_and_increment_demo_limit(request.user, 'extraction_count', DEMO_EXTRACTION_LIMIT):
         return Response({'error': "You've reached the demo's extraction limit. Thanks for trying it out!"}, status=429)
 
-    try:
-        recipe_data = extract_recipe_from_image(image_file, existing_tags=_user_tag_names(request.user))
-    except ValueError as e:
-        return Response({'error': str(e)}, status=status.HTTP_502_BAD_GATEWAY)
+    def describe_error(e):
+        if isinstance(e, ValueError):
+            logger.warning('Photo extraction failed to parse a response: %s', e)
+            return 'Could not read a recipe from that photo'
+        return None
 
-    return Response(recipe_data, status=status.HTTP_200_OK)
+    events = extract_recipe_from_image(image_file, existing_tags=_user_tag_names(request.user))
+    return _extraction_response(request, events, describe_error)
 
 
 @api_view(['POST'])
@@ -72,21 +114,18 @@ def extract_recipe_from_url_view(request):
     if not check_and_increment_demo_limit(request.user, 'extraction_count', DEMO_EXTRACTION_LIMIT):
         return Response({'error': "You've reached the demo's extraction limit. Thanks for trying it out!"}, status=429)
 
-    try:
-        if is_tiktok_url(url):
-            recipe_data = extract_recipe_from_tiktok(url, existing_tags=_user_tag_names(request.user), user_prompt=user_prompt)
-        else:
-            recipe_data = extract_recipe_from_url(url, existing_tags=_user_tag_names(request.user), user_prompt=user_prompt)
-    except requests.RequestException:
-        return Response({'error': 'Could not fetch that URL'}, status=502)
-    except ValueError as e:
-        logger.warning('Recipe extraction failed to parse a response: %s', e)
-        return Response({'error': 'Could not extract a recipe from that page'}, status=502)
-    except Exception as e:
-        logger.warning('TikTok extraction failed: %s', e)
-        return Response({'error': 'Could not fetch that TikTok video'}, status=502)
+    def describe_error(e):
+        if isinstance(e, requests.RequestException):
+            return 'Could not fetch that URL'
+        if isinstance(e, ValueError):
+            logger.warning('Recipe extraction failed to parse a response: %s', e)
+            return 'Could not extract a recipe from that page'
+        logger.warning('Link extraction failed: %s', e)
+        return 'Could not fetch that TikTok video' if is_tiktok_url(url) else 'Could not extract a recipe from that page'
 
-    return Response(recipe_data, status=200)
+    extract = extract_recipe_from_tiktok if is_tiktok_url(url) else extract_recipe_from_url
+    events = extract(url, existing_tags=_user_tag_names(request.user), user_prompt=user_prompt)
+    return _extraction_response(request, events, describe_error)
 
 
 @api_view(['POST'])
@@ -101,13 +140,14 @@ def extract_recipe_from_prompt_view(request):
     if not check_and_increment_demo_limit(request.user, 'extraction_count', DEMO_EXTRACTION_LIMIT):
         return Response({'error': "You've reached the demo's extraction limit. Thanks for trying it out!"}, status=429)
 
-    try:
-        recipe_data = extract_recipe_from_prompt(text, existing_tags=_user_tag_names(request.user))
-    except ValueError as e:
-        logger.warning('Prompt extraction failed to parse a response: %s', e)
-        return Response({'error': 'Could not turn that into a recipe'}, status=502)
+    def describe_error(e):
+        if isinstance(e, ValueError):
+            logger.warning('Prompt extraction failed to parse a response: %s', e)
+            return 'Could not turn that into a recipe'
+        return None
 
-    return Response(recipe_data, status=200)
+    events = extract_recipe_from_prompt(text, existing_tags=_user_tag_names(request.user))
+    return _extraction_response(request, events, describe_error)
 
 
 @api_view(['POST'])

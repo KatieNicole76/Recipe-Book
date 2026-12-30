@@ -4,44 +4,111 @@
     {
       "name": "django-backend",
       "runtimeExecutable": "venv/Scripts/python.exe",
-      "runtimeArgs": ["manage.py", "runserver", "127.0.0.1:8000"],
+      "runtimeArgs": [
+        "manage.py",
+        "runserver",
+        "127.0.0.1:8000"
+      ],
       "port": 8000
     },
     {
       "name": "vite-frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev"
+      ],
       "port": 5173
     },
     {
       "name": "vite-frontend-5180",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "frontend", "run", "dev", "--", "--port", "5180"],
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5180"
+      ],
       "port": 5180
     },
     {
       "name": "vite-preview",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "frontend", "run", "preview", "--", "--port", "4173"],
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4173"
+      ],
       "port": 4173
     },
     {
       "name": "personal-website",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "../../OneDrive/Desktop/Coding Projects/Personal Website/personal-website", "run", "dev", "--", "--port", "5181"],
+      "runtimeArgs": [
+        "--prefix",
+        "../../OneDrive/Desktop/Coding Projects/Personal Website/personal-website",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5181"
+      ],
       "port": 5181
     },
     {
       "name": "chore-tracker",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "C:/Users/katie/Documents/Chore Tracker/frontend", "run", "dev", "--", "--port", "5190", "--strictPort"],
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/katie/Documents/Chore Tracker/frontend",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5190",
+        "--strictPort"
+      ],
       "port": 5190
     },
     {
       "name": "chore-tracker-api",
       "runtimeExecutable": "C:/Users/katie/Documents/Chore Tracker/venv/Scripts/python.exe",
-      "runtimeArgs": ["C:/Users/katie/Documents/Chore Tracker/manage.py", "runserver", "127.0.0.1:8010"],
+      "runtimeArgs": [
+        "C:/Users/katie/Documents/Chore Tracker/manage.py",
+        "runserver",
+        "127.0.0.1:8010"
+      ],
       "port": 8010
+    },
+    {
+      "name": "budget-app-api",
+      "runtimeExecutable": "C:/Users/katie/Documents/Budget App/venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "C:/Users/katie/Documents/Budget App/manage.py",
+        "runserver",
+        "127.0.0.1:8020"
+      ],
+      "port": 8020
+    },
+    {
+      "name": "budget-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/katie/Documents/Budget App/frontend",
+        "run",
+        "dev"
+      ],
+      "port": 5200
     }
   ]
 }

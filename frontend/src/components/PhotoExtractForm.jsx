@@ -1,15 +1,16 @@
 import { useState, useRef, useEffect } from 'react';
-import { apiFetch } from '../api';
+import { useRecipeExtraction } from '../hooks/useRecipeExtraction';
 import PhotoPicker from './PhotoPicker';
 import ErrorText from './ErrorText';
 
-// onExtracted(data, imageFile) — called with the extracted recipe data and
-// the original File, so the parent can pass both along to the review form.
-function PhotoExtractForm({ onExtracted }) {
+function PhotoExtractForm({ onExtracted, onProgress }) {
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const { extract, loading, error, setError } = useRecipeExtraction({
+    onProgress,
+    onExtracted,
+    fallbackError: 'Extraction failed',
+  });
   const objectUrlRef = useRef(null);
 
   const handleFileChange = (file) => {
@@ -29,28 +30,9 @@ function PhotoExtractForm({ onExtracted }) {
 
   const handleSubmit = async () => {
     if (!image) return;
-    setLoading(true);
-    setError(null);
-
     const formData = new FormData();
     formData.append('image', image);
-
-    try {
-      const response = await apiFetch('/api/recipes/extract/', {
-        method: 'POST',
-        body: formData,
-      });
-      if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.error || 'Extraction failed');
-      }
-      const data = await response.json();
-      onExtracted(data, image);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    await extract('/api/recipes/extract/', { body: formData }, image);
   };
 
   return (

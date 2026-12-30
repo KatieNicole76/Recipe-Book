@@ -42,15 +42,19 @@ export function formatSaveError(errData) {
  */
 export function prepareRecipeForSave(data) {
   const cleanedIngredients = (data.ingredients || [])
-    .filter((ing) => !isIngredientEmpty(ing))
+    .filter((ing) => !ing._removed && !isIngredientEmpty(ing))
     .map((ing) => {
       // _key is a client-only React list key, not part of the saved shape
-      const { _key, ...rest } = ing;
-      void _key;
+      const rest = { ...ing };
+      delete rest._key;
+      delete rest._base;
+      delete rest._removed;
       return rest;
     });
   const errors = validateIngredients(cleanedIngredients);
   const cleanedData = { ...data, ingredients: cleanedIngredients };
+  delete cleanedData._base;
+  delete cleanedData._rowCount;
   return { cleanedData, errors };
 }
 
@@ -175,4 +179,50 @@ export function isTiktokUrl(url) {
   } catch {
     return false;
   }
+}
+
+const CUT_OFF_MESSAGE = 'The connection was cut off before the recipe finished. Please try again.';
+
+/**
+ * Runs an extraction and returns the finished recipe. The server sends one
+ * JSON event per line as it works; onProgress gets { message, recipe } with
+ * everything received so far. A plain JSON response (a server that doesn't
+ * stream yet) works too, just without progress.
+ */
+export async function extractRecipe(path, options, { onProgress, fallbackError = 'Extraction failed' }) {
+  const response = await apiFetch(`${path}?stream=1`, { method: 'POST', ...options });
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(errData.error || fallbackError);
+  }
+  if (!response.headers.get('Content-Type')?.includes('ndjson')) return response.json();
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let progress = { message: '', recipe: {} };
+  let buffer = '';
+
+  for (;;) {
+    const { done, value } = await reader.read().catch((err) => {
+      // The server went away mid-recipe; browsers just call this "network error".
+      if (err instanceof TypeError) throw new Error(CUT_OFF_MESSAGE, { cause: err });
+      throw err;
+    });
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop(); // the last piece may be half a line
+
+    for (const line of lines) {
+      if (!line) continue;
+      const event = JSON.parse(line);
+      if (event.type === 'result') return event.recipe;
+      if (event.type === 'error') throw new Error(event.error || fallbackError);
+      progress = event.type === 'status'
+        ? { ...progress, message: event.message }
+        : { ...progress, recipe: { ...progress.recipe, ...event.recipe } };
+      onProgress(progress);
+    }
+  }
+  throw new Error(CUT_OFF_MESSAGE);
 }

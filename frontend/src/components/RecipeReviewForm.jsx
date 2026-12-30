@@ -1,13 +1,18 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import CustomSelect from './CustomSelect';
 import Pill from './Pill';
 import CheckboxModal from './CheckboxModal';
 import PhotoPicker from './PhotoPicker';
 import ErrorText from './ErrorText';
+import Collapsible from './Collapsible';
+import ExtractionStatus from './ExtractionStatus';
+import IngredientPlaceholder from './IngredientPlaceholder';
 import { apiFetchJson } from '../api';
 import { queryKeys } from '../queryKeys';
 import { parseAmountInput, roundAmount, unitConversion } from '../utils/UnitConversion';
+import { extractedRowKey, mergeExtraction } from '../utils/mergeExtraction';
 import { prepareRecipeForSave, saveRecipe, linkRecipeSource, fetchTiktokPreview, isTiktokUrl } from '../utils/recipeApi';
 
 const RECIPE_TYPES = ['dinner', 'lunch', 'breakfast', 'dessert', 'side', 'snack', 'other'];
@@ -17,6 +22,9 @@ const UNITS = ['tsp', 'tbsp', 'cup', 'fl_oz', 'g', 'oz', 'pinch', 'piece', 'can'
 // unit so it displays and reselects correctly.
 const NA_UNIT = '__na__';
 const UNIT_OPTIONS = UNITS.map((u) => ({ value: u || NA_UNIT, label: u || 'N/A' }));
+
+const PLACEHOLDER_ROWS = 3;
+const PENDING = 'motion-safe:animate-pulse';
 
 const makeIngredientKey = () =>
   typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `ing-${Math.random()}`;
@@ -44,7 +52,12 @@ const makeIngredientKey = () =>
  */
 
 function RecipeReviewForm({
-  initialData,
+  initialData = {},
+  incoming = null,
+  loading = false,
+  statusMessage = null,
+  extractionError = null,
+  reservePhoto = false,
   imageFile = null,
   recipeId = null,
   savedFromId = null,
@@ -80,13 +93,41 @@ function RecipeReviewForm({
   const [linkingSource, setLinkingSource] = useState(false);
   const [sourceError, setSourceError] = useState(null);
   const [photoFile, setPhotoFile] = useState(imageFile);
-  const initialObjectUrl = imageFile ? URL.createObjectURL(imageFile) : null;
-  const [photoPreview, setPhotoPreview] = useState(
-    initialObjectUrl || initialData.image_url || initialData.image || null
+  const [photoPreview, setPhotoPreview] = useState(() =>
+    imageFile ? URL.createObjectURL(imageFile) : initialData.image_url || initialData.image || null
   );
   // Tracks only the blob URLs *this component* created (never the server's
   // own image/image_url strings), so we know exactly what's safe to revoke.
-  const objectUrlRef = useRef(initialObjectUrl);
+  const objectUrlRef = useRef(null);
+
+  const [mergedIncoming, setMergedIncoming] = useState(null);
+  if (incoming && incoming !== mergedIncoming) {
+    setMergedIncoming(incoming);
+    setResult((prev) => mergeExtraction(prev, incoming));
+    const showsExtractedPhoto = !photoPreview || photoPreview === mergedIncoming?.image_url;
+    if (incoming.image_url && !photoFile && showsExtractedPhoto) setPhotoPreview(incoming.image_url);
+  }
+
+  const stepsRef = useRef(null);
+  const typedSteps = useRef(null);
+  const stepsCaret = useRef([0, 0]);
+
+  const rememberCaret = (e) => {
+    stepsCaret.current = [e.target.selectionStart, e.target.selectionEnd];
+  };
+
+  const handleStepsChange = (e) => {
+    typedSteps.current = e.target.value;
+    rememberCaret(e);
+    updateField('steps', e.target.value);
+  };
+
+  useLayoutEffect(() => {
+    const isFocused = document.activeElement === stepsRef.current;
+    if (isFocused && result.steps !== typedSteps.current) {
+      stepsRef.current.setSelectionRange(...stepsCaret.current);
+    }
+  }, [result.steps]);
 
   const handlePhotoChange = (file) => {
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
@@ -117,7 +158,10 @@ function RecipeReviewForm({
   const removeIngredient = (index) => {
     setResult((prev) => ({
       ...prev,
-      ingredients: prev.ingredients.filter((_, i) => i !== index),
+      ingredients: prev.ingredients.flatMap((ing, i) => {
+        if (i !== index) return [ing];
+        return ing._base ? [{ ...ing, _removed: true }] : [];
+      }),
     }));
   };
 
@@ -218,15 +262,49 @@ function RecipeReviewForm({
     }
   };
 
+  const visibleRows = result.ingredients
+    .map((ing, index) => ({ ing, index }))
+    .filter(({ ing }) => !ing._removed);
+  const extractedRows = visibleRows.filter(({ ing }) => ing._base);
+  const addedRows = visibleRows.filter(({ ing }) => !ing._base);
+  const ingredientsFinished = extractedRows.length > 0 && 'steps' in (incoming || {});
+  const placeholderCount = loading && !ingredientsFinished
+    ? Math.max(1, PLACEHOLDER_ROWS - extractedRows.length)
+    : 0;
+  const placeholderRows = Array.from({ length: placeholderCount }, (_, i) => ({
+    key: extractedRowKey((result._rowCount || 0) + i),
+  }));
+  const rows = [
+    ...extractedRows.map((row) => ({ ...row, key: row.ing._key })),
+    ...placeholderRows,
+    ...addedRows.map((row) => ({ ...row, key: row.ing._key })),
+  ];
+
+  const photo = photoPreview && (
+    <img
+      src={photoPreview}
+      alt={result.title ? `Photo of ${result.title}` : 'Recipe photo'}
+      className={reservePhoto ? 'w-full h-full object-cover' : 'mx-auto max-w-[120px] rounded-lg block mb-2'}
+    />
+  );
+
   return (
-    <div className="pt-5">
-      {photoPreview && (
-        <img
-          src={photoPreview}
-          alt={result.title ? `Photo of ${result.title}` : 'Recipe photo'}
-          className="mx-auto max-w-[120px] rounded-lg block mb-2"
-        />
-      )}
+    <div className="pt-5" aria-busy={loading}>
+      <ExtractionStatus message={loading ? statusMessage : null} />
+      <ErrorText>{extractionError}</ErrorText>
+
+      {!reservePhoto && photo}
+      <AnimatePresence initial={false}>
+        {reservePhoto && (loading || photo) && (
+          <Collapsible key="photo">
+            <div
+              className={`mx-auto w-[120px] h-[120px] rounded-lg overflow-hidden mb-2 bg-white ${photo ? '' : PENDING}`}
+            >
+              {photo}
+            </div>
+          </Collapsible>
+        )}
+      </AnimatePresence>
 
       <div className="flex justify-center mb-4">
         <PhotoPicker file={photoFile} hasExisting={!!photoPreview} onChange={handlePhotoChange} />
@@ -293,7 +371,7 @@ function RecipeReviewForm({
         type="text"
         value={result.title || ''}
         onChange={(e) => updateField('title', e.target.value)}
-        className="w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4"
+        className={`w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4 ${loading && !result.title ? PENDING : ''}`}
       />
 
       <label className="block mb-0.5 ml-0.5 text-body-2 text-dark-green">Recipe Type</label>
@@ -327,6 +405,16 @@ function RecipeReviewForm({
         </div>
       )}
 
+      {loading && !result.tags?.length && (
+        <div aria-hidden="true" className="flex gap-1 my-2">
+          {['w-10', 'w-8'].map((width) => (
+            <span key={width} className={`${width} px-2 rounded-full text-body-2 border border-white bg-white ${PENDING}`}>
+              &nbsp;
+            </span>
+          ))}
+        </div>
+      )}
+
       <button onClick={() => setShowTagModal(true)}
         className="text-blue hover:text-blue-dark text-body-1 cursor-pointer ml-1 mb-3">
         + Add Tag
@@ -345,75 +433,85 @@ function RecipeReviewForm({
       />
 
       <h3 className="text-dark-green text-h4 mb-2">Ingredients</h3>
-      {result.ingredients?.map((ing, i) => (
-        <div key={ing._key} className="pb-3">
-          <div className="flex gap-1 items-center mb-1 mt-2">
-            <input
-              type="text"
-              placeholder="amt"
-              aria-label="Amount"
-              defaultValue={unitConversion(ing.amount)}
-              onBlur={(e) => updateIngredient(i, 'amount', parseAmountInput(e.target.value))}
-              className="w-8 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
-            />
-            <div className="w-20">
-              <CustomSelect
-                value={ing.unit || NA_UNIT}
-                onChange={(val) => updateIngredient(i, 'unit', val === NA_UNIT ? '' : val)}
-                options={UNIT_OPTIONS}
-                size="compact"
-                maxHeight="232px"
-                ariaLabel="Unit"
-              />
-            </div>
-            <button
-              onClick={() => removeIngredient(i)}
-              className="ml-auto text-dark-green text-body-1 cursor-pointer px-2"
-              aria-label="Remove ingredient"
-            >
-              ✕
-            </button>
-          </div>
+      <AnimatePresence initial={false}>
+        {rows.map(({ key, ing, index }) => (
+          <Collapsible key={key}>
+            {!ing ? <IngredientPlaceholder /> : (
+              <motion.div initial={{ opacity: 0.4 }} animate={{ opacity: 1 }} className="pb-3">
+                <div className="flex gap-1 items-center mb-1 mt-2">
+                  <input
+                    type="text"
+                    key={ing._base?.amount}
+                    placeholder="amt"
+                    aria-label="Amount"
+                    defaultValue={unitConversion(ing.amount)}
+                    onBlur={(e) => updateIngredient(index, 'amount', parseAmountInput(e.target.value))}
+                    className="w-8 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+                  />
+                  <div className="w-20">
+                    <CustomSelect
+                      value={ing.unit || NA_UNIT}
+                      onChange={(val) => updateIngredient(index, 'unit', val === NA_UNIT ? '' : val)}
+                      options={UNIT_OPTIONS}
+                      size="compact"
+                      maxHeight="232px"
+                      ariaLabel="Unit"
+                    />
+                  </div>
+                  <button
+                    onClick={() => removeIngredient(index)}
+                    className="ml-auto text-dark-green text-body-1 cursor-pointer px-2"
+                    aria-label="Remove ingredient"
+                  >
+                    ✕
+                  </button>
+                </div>
 
-          <input
-            type="text"
-            placeholder="Ingredient name"
-            aria-label="Ingredient name"
-            value={ing.name || ''}
-            onChange={(e) => updateIngredient(i, 'name', e.target.value)}
-            className="w-full p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400 mb-1"
-          />
+                <input
+                  type="text"
+                  placeholder="Ingredient name"
+                  aria-label="Ingredient name"
+                  value={ing.name || ''}
+                  onChange={(e) => updateIngredient(index, 'name', e.target.value)}
+                  className="w-full p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400 mb-1"
+                />
 
-          <input
-            type="text"
-            placeholder="Notes (optional)"
-            aria-label="Notes"
-            value={ing.notes || ''}
-            onChange={(e) => updateIngredient(i, 'notes', e.target.value)}
-            className="w-full p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
-          />
-        </div>
-      ))}
+                <input
+                  type="text"
+                  placeholder="Notes (optional)"
+                  aria-label="Notes"
+                  value={ing.notes || ''}
+                  onChange={(e) => updateIngredient(index, 'notes', e.target.value)}
+                  className="w-full p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+                />
+              </motion.div>
+            )}
+          </Collapsible>
+        ))}
+      </AnimatePresence>
       <button onClick={addIngredient} className="text-blue hover:text-blue-dark text-body-1 cursor-pointer">
         + Add Ingredient
       </button>
 
       <h3 className="text-dark-green text-h4 mt-5 mb-2">Steps</h3>
       <textarea
+        ref={stepsRef}
+        aria-label="Steps"
         value={result.steps || ''}
-        onChange={(e) => updateField('steps', e.target.value)}
+        onChange={handleStepsChange}
+        onSelect={rememberCaret}
         rows={8}
-        className="w-full p-2 text-body-1 rounded-lg bg-white box-border font-mono"
+        className={`w-full p-2 text-body-1 rounded-lg bg-white box-border font-mono ${loading && !result.steps ? PENDING : ''}`}
       />
 
       <ErrorText>{saveError}</ErrorText>
 
       <button
         onClick={handleSave}
-        disabled={saving}
+        disabled={saving || loading}
         className="w-full bg-blue hover:bg-blue-dark text-body-1 text-beige py-1 rounded-full font-bold mt-5 cursor-pointer disabled:opacity-50"
       >
-        {saving ? 'Saving...' : saveButtonLabel}
+        {loading ? 'Still loading...' : saving ? 'Saving...' : saveButtonLabel}
       </button>
 
       {onDiscard && (

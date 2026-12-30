@@ -1,42 +1,27 @@
 import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
-import { apiFetch } from '../api';
+import { useRecipeExtraction } from '../hooks/useRecipeExtraction';
 import ErrorText from './ErrorText';
 
-// onExtracted(data, imageFile) — imageFile is always null here, since a
-// URL-extracted recipe's photo (if any) comes from image_url, not an upload.
-function UrlExtractForm({ onExtracted }) {
+function UrlExtractForm({ onExtracted, onProgress }) {
   const [url, setUrl] = useState('');
   // Optional typed-out recipe sent alongside the link — for videos whose
   // caption doesn't include the recipe, so the link still supplies the
   // video/photo while the prompt supplies the ingredients and steps.
   const [showPrompt, setShowPrompt] = useState(false);
   const [prompt, setPrompt] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const { extract, loading, error } = useRecipeExtraction({
+    onProgress,
+    onExtracted,
+    fallbackError: 'Extraction failed',
+  });
 
   const handleSubmit = async () => {
     if (!url.trim()) return;
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiFetch('/api/recipes/extract-url/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, prompt: showPrompt ? prompt.trim() : '' }),
-      });
-      if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.error || 'Extraction failed');
-      }
-      const data = await response.json();
-      onExtracted(data, null);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    await extract('/api/recipes/extract-url/', {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, prompt: showPrompt ? prompt.trim() : '' }),
+    });
   };
 
   return (
