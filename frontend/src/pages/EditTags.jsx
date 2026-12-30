@@ -85,12 +85,12 @@ function EditTags() {
           maxLength={50}
           placeholder="New tag name"
           aria-label="New tag name"
-          className="flex-1 min-w-0 p-1 text-body-2 rounded-lg bg-white box-border text-dark-green placeholder:text-gray-400"
+          className="flex-1 input-field-sm min-w-0 text-dark-green"
         />
         <button
           type="submit"
           disabled={adding || !newName.trim()}
-          className="bg-blue hover:bg-blue-dark text-beige px-3 rounded-lg cursor-pointer text-body-2 disabled:opacity-50"
+          className="btn-sm bg-blue hover:bg-blue-dark text-beige rounded-lg cursor-pointer disabled:opacity-50"
         >
           Add
         </button>
@@ -100,27 +100,6 @@ function EditTags() {
       <ErrorText>{isError ? 'Could not load your tags' : null}</ErrorText>
       {!isPending && !isError && tags.length === 0 && (
         <p className="text-dark-green text-body-1 text-center mt-8">No tags yet.</p>
-      ) : (
-        <div className="flex flex-col gap-1 mt-3">
-          {tags.map((tag) => (
-            <div key={tag.id} className="flex items-center gap-1">
-              <input
-                type="text"
-                value={tag.name}
-                disabled
-                className="flex-1 input-field-sm text-dark-green"
-              />
-              <button
-                type="button"
-                onClick={() => setTagToDelete(tag)}
-                aria-label={`Delete ${tag.name}`}
-                className="shrink-0 text-danger cursor-pointer px-2"
-              >
-                <Trash2 size={20} />
-              </button>
-            </div>
-          ))}
-        </div>
       )}
       <ul className="flex flex-col gap-1 mt-3">
         {tags.map((tag) => (
