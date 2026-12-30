@@ -8,7 +8,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('recipes', '0010_split_tags_by_owner'),
+        ('recipes', '0014_split_tags_by_owner'),
     ]
 
     operations = [

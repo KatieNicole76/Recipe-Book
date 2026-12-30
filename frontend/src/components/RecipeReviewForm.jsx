@@ -16,7 +16,7 @@ import { extractedRowKey, mergeExtraction } from '../utils/mergeExtraction';
 import { prepareRecipeForSave, saveRecipe, linkRecipeSource, fetchTiktokPreview, isTiktokUrl } from '../utils/recipeApi';
 
 const RECIPE_TYPES = ['dinner', 'lunch', 'breakfast', 'dessert', 'side', 'snack', 'other'];
-const UNITS = ['tsp', 'tbsp', 'cup', 'fl_oz', 'g', 'oz', 'pinch', 'piece', 'can', 'package', 'whole', ''];
+const UNITS = ['tsp', 'tbsp', 'cup', 'fl_oz', 'g', 'oz', 'lb', 'pinch', 'piece', 'can', 'package', 'whole', ''];
 // Radix Select treats an empty-string item value as "unset" and falls back
 // to showing the placeholder — this sentinel stands in for the blank/"N/A"
 // unit so it displays and reselects correctly.

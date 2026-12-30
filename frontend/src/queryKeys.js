@@ -8,5 +8,6 @@ export const queryKeys = {
   shoppingLists: ['shopping-lists'],
   users: ['users'],
   user: (id) => ['users', 'detail', String(id)],
+  pendingAccounts: ['pending-accounts'],
   mealPlan: ['meal-plan'],
 };

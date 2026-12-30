@@ -69,6 +69,13 @@ class TagTests(TestCase):
         self.assertEqual(self.api.delete(url).status_code, 404)
         self.assertEqual(self.other.tags.get().name, 'Quick')
 
+    def test_login_is_required(self):
+        url = f'{TAGS_URL}{self.cook.tags.create(name="Quick").pk}/'
+        self.api.force_authenticate(None)
+        for response in (self.api.get(TAGS_URL), self.api.post(TAGS_URL, {'name': 'New'}), self.api.delete(url)):
+            self.assertEqual(response.status_code, 401)
+        self.assertEqual(self.cook.tags.get().name, 'Quick')
+
     def test_saving_a_recipe_uses_own_tags(self):
         quick = self.cook.tags.create(name='Quick')
         self.other.tags.create(name='New')
@@ -105,10 +112,10 @@ class SplitTagsMigrationTests(TransactionTestCase):
         return MigrationExecutor(connection).loader.project_state([('recipes', name)]).apps
 
     def tearDown(self):
-        self.migrate('0011_tag_owner_required')
+        self.migrate('0015_tag_owner_required')
 
     def test_shared_tags_become_one_per_owner(self):
-        old = self.migrate('0008_mealplanentry')
+        old = self.migrate('0012_pound_unit')
         users = [old.get_model('auth', 'User').objects.create(username=name) for name in ('cook', 'other')]
         OldTag = old.get_model('recipes', 'Tag')
         upper, lower, _ = [OldTag.objects.create(name=name) for name in ('Quick', 'quick', 'Unused')]
@@ -117,7 +124,7 @@ class SplitTagsMigrationTests(TransactionTestCase):
         for recipe, tag in zip(recipes, (upper, lower, upper)):
             recipe.tags.add(tag)
 
-        self.migrate('0011_tag_owner_required')
+        self.migrate('0015_tag_owner_required')
         self.assertEqual(
             sorted(Tag.objects.values_list('owner__username', 'name')), [('cook', 'Quick'), ('other', 'Quick')],
         )

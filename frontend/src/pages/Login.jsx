@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ErrorText from '../components/ErrorText';
 
@@ -57,6 +57,8 @@ function LoginPage() {
           className="w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4 mt-1"
           autoFocus
           id="username"
+          autoComplete="username"
+          autoCapitalize="none"
         />
 
         <label htmlFor='password' className="text-dark-green text-body-1 mb-2">Password</label>
@@ -66,6 +68,7 @@ function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           className="w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4 mt-1"
           id="password"
+          autoComplete="current-password"
         />
 
         <ErrorText>{error ? `${error}. Call Katie if you need help.` : null}</ErrorText>
@@ -77,6 +80,13 @@ function LoginPage() {
         >
           {loading ? 'Logging in...' : 'Log In'}
         </button>
+
+        <Link
+          to="/request-account"
+          className="block w-full text-center border border-blue text-blue text-body-1 py-2 rounded-full font-bold mb-3"
+        >
+          New Account
+        </Link>
 
         <button
           type="button"

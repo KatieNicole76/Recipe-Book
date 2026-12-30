@@ -16,7 +16,7 @@ def split_tags_by_owner(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('recipes', '0009_tag_owner'),
+        ('recipes', '0013_tag_owner'),
     ]
 
     operations = [
