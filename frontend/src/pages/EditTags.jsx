@@ -24,6 +24,7 @@ function EditTags() {
         return;
       }
       queryClient.invalidateQueries({ queryKey: queryKeys.tags });
+      queryClient.invalidateQueries({ queryKey: queryKeys.recipes });
       setTagToDelete(null);
     } catch {
       setError('Could not delete tag (network error)');

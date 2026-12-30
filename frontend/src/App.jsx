@@ -13,6 +13,8 @@ import ShoppingList from './pages/ShoppingList.jsx';
 import AddUser from './pages/AddUser.jsx';
 import UserList from './pages/UserList.jsx';
 import EditUser from './pages/EditUser.jsx';
+import PendingAccounts from './pages/PendingAccounts.jsx';
+import RequestAccount from './pages/RequestAccount.jsx';
 import EditTags from './pages/EditTags.jsx';
 import MealPlan from './pages/MealPlan.jsx';
 import MealPlanAddRecipes from './pages/MealPlanAddRecipes.jsx';
@@ -24,6 +26,7 @@ function App() {
     <ScrollRestoration />
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/request-account" element={<RequestAccount />} />
       <Route path="/demo" element={<DemoEntry />} />
       <Route
         path="/"
@@ -118,6 +121,14 @@ function App() {
         element={
           <SuperuserRoute>
             <UserList />
+          </SuperuserRoute>
+        }
+      />
+      <Route
+        path="/admin/pending-accounts"
+        element={
+          <SuperuserRoute>
+            <PendingAccounts />
           </SuperuserRoute>
         }
       />
