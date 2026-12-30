@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from .models import DemoAccount, Recipe, ShoppingList, ShoppingListItem, get_or_create_tag
 from .demo_recipes import DEMO_RECIPES
 from .models import DemoAccount, Recipe, ShoppingList, ShoppingListItem
 from .serializers import RecipeSerializer
@@ -98,6 +99,8 @@ def provision_demo_account():
         owner__demo_account__is_template=True, saved_from__isnull=True
     ).order_by('?')[:TEMPLATE_RECIPES_TO_COPY]
     for original in template_recipes:
+        for tag in original.tags.all():
+            get_or_create_tag(user, tag.name)
         copy_recipe_for_user(original, user)
 
     shopping_list = ShoppingList.objects.create(owner=user, name='Groceries')

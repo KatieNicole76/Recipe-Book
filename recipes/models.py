@@ -4,22 +4,20 @@ from django.db.models.functions import Lower
 
 
 class Tag(models.Model):
-    name = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=50)
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tags')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint('owner', Lower('name'), name='unique_tag_name_per_owner'),
+        ]
 
     def __str__(self):
         return self.name
 
 
-def get_or_create_tag(name):
-    """
-    Case-insensitive get-or-create: reuses an existing tag regardless of
-    case ("Chicken" reuses "chicken") instead of creating a near-duplicate,
-    keeping whichever casing was saved first.
-    """
-    existing = Tag.objects.filter(name__iexact=name).first()
-    if existing:
-        return existing
-    return Tag.objects.create(name=name)
+def get_or_create_tag(owner, name):
+    return owner.tags.filter(name__iexact=name).first() or owner.tags.create(name=name)
 
 
 class Recipe(models.Model):

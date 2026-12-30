@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import CustomSelect from './CustomSelect';
 import Pill from './Pill';
 import CheckboxModal from './CheckboxModal';
@@ -9,8 +9,8 @@ import ErrorText from './ErrorText';
 import Collapsible from './Collapsible';
 import ExtractionStatus from './ExtractionStatus';
 import IngredientPlaceholder from './IngredientPlaceholder';
-import { apiFetchJson } from '../api';
 import { queryKeys } from '../queryKeys';
+import { useTags } from '../hooks/useTags';
 import { parseAmountInput, roundAmount, unitConversion } from '../utils/UnitConversion';
 import { extractedRowKey, mergeExtraction } from '../utils/mergeExtraction';
 import { prepareRecipeForSave, saveRecipe, linkRecipeSource, fetchTiktokPreview, isTiktokUrl } from '../utils/recipeApi';
@@ -80,11 +80,8 @@ function RecipeReviewForm({
   // yet — unioned with the cached server list so they show up in the
   // picker immediately without waiting on a save + refetch.
   const [locallyAddedTags, setLocallyAddedTags] = useState([]);
-  const { data: serverTags = [] } = useQuery({
-    queryKey: queryKeys.tags,
-    queryFn: () => apiFetchJson('/api/recipes/tags/').then((data) => data.map((t) => t.name)),
-  });
-  const existingTags = [...new Set([...serverTags, ...locallyAddedTags])];
+  const { data: serverTags = [] } = useTags();
+  const existingTags = [...new Set([...serverTags.map((t) => t.name), ...locallyAddedTags])];
   const [showTagModal, setShowTagModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);

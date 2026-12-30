@@ -13,6 +13,14 @@ class TagSerializer(serializers.ModelSerializer):
         model = Tag
         fields = ['id', 'name']
 
+    def validate_name(self, name):
+        same_name = self.context['request'].user.tags.filter(name__iexact=name)
+        if self.instance:
+            same_name = same_name.exclude(pk=self.instance.pk)
+        if same_name.exists():
+            raise serializers.ValidationError(f'You already have a tag called "{name}"')
+        return name
+
 
 class RecipeSerializer(serializers.ModelSerializer):
     ingredients = IngredientSerializer(many=True)
@@ -50,7 +58,7 @@ class RecipeSerializer(serializers.ModelSerializer):
             name = name.strip()
             if not name:
                 continue
-            recipe.tags.add(get_or_create_tag(name))
+            recipe.tags.add(get_or_create_tag(recipe.owner, name))
 
         return recipe
 

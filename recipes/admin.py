@@ -17,4 +17,5 @@ class RecipeAdmin(admin.ModelAdmin):
 
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
+    list_display = ('name', 'owner')
     search_fields = ('name',)
