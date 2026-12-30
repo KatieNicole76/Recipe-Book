@@ -32,6 +32,7 @@ from .services import (
     HEADERS,
 )
 from .demo import is_demo_user, same_demo_partition, check_and_increment_demo_limit, DEMO_EXTRACTION_LIMIT, DEMO_CATEGORIZATION_LIMIT
+from .demo_recipes import DEMO_RECIPE_TITLES
 from .unit_conversion import convert_amount
 
 logger = logging.getLogger(__name__)
@@ -233,22 +234,18 @@ class RecipeListView(ListAPIView):
 
 
 class BrowseRecipeListView(ListAPIView):
-    """
-    The combined family cookbook — every original recipe anyone else on the
-    same side of the demo/real wall has added (not your own — you already
-    see those on your own home page). Excludes saved copies (saved_from is
-    set) so a recipe someone else already saved into their own cookbook
-    doesn't show up a second time. Demo accounts only ever see other demo
-    accounts' recipes here, never real family recipes, and vice versa.
-    """
     serializer_class = RecipeSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Recipe.objects.filter(
+        is_demo = is_demo_user(self.request.user)
+        recipes = Recipe.objects.filter(
             saved_from__isnull=True,
-            owner__demo_account__isnull=not is_demo_user(self.request.user),
-        ).exclude(owner=self.request.user).order_by('-created_at')
+            owner__demo_account__isnull=not is_demo,
+        ).exclude(owner=self.request.user)
+        if is_demo:
+            recipes = recipes.exclude(title__in=DEMO_RECIPE_TITLES)
+        return recipes.order_by('-created_at')
 
 
 class TagListCreateView(ListCreateAPIView):

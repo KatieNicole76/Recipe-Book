@@ -17,3 +17,5 @@ Django backend in `recipeapp/` and `recipes/`, React frontend in `frontend/`.
 ## Review rules
 
 Rules a linter cannot check. The `add-rule` skill adds to this list.
+
+- When you change a function, class or block that has an old comment or docstring, delete the comment. Do not update it. The linter misses edits to old docstrings.
