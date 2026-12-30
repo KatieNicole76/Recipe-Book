@@ -1,41 +1,104 @@
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Trash2 } from 'lucide-react';
-import { apiFetch, apiFetchJson } from '../api';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '../api';
 import { queryKeys } from '../queryKeys';
+import { useTags } from '../hooks/useTags';
 import PageHeader from '../components/PageHeader';
 import ConfirmModal from '../components/ConfirmModal';
+import ErrorText from '../components/ErrorText';
+import TagRow from '../components/TagRow';
+
+async function sendTagChange(path, method, name) {
+  try {
+    const response = await apiFetch(`/api/recipes/tags/${path}`, {
+      method,
+      ...(name && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) }),
+    });
+    if (response.ok) return null;
+    const problem = await response.json().catch(() => null);
+    return problem?.name?.[0] || `Something went wrong (status ${response.status})`;
+  } catch (err) {
+    return err.message;
+  }
+}
 
 function EditTags() {
   const queryClient = useQueryClient();
-  const { data: tags = [] } = useQuery({
-    queryKey: queryKeys.tags,
-    queryFn: () => apiFetchJson('/api/recipes/tags/'),
-  });
-  const [error, setError] = useState(null);
+  const { data: tags = [], isPending, isError } = useTags();
+  const [newName, setNewName] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState(null);
   const [tagToDelete, setTagToDelete] = useState(null);
+  const [deleteError, setDeleteError] = useState(null);
+
+  const refreshTags = () => queryClient.invalidateQueries({ queryKey: queryKeys.tags });
+
+  const refreshTagsAndRecipes = () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.recipes });
+    queryClient.invalidateQueries({ queryKey: queryKeys.mealPlan });
+    return refreshTags();
+  };
+
+  const handleAdd = async (e) => {
+    e.preventDefault();
+    const name = newName.trim();
+    if (!name) return;
+    setAdding(true);
+    const problem = await sendTagChange('', 'POST', name);
+    setAdding(false);
+    setAddError(problem);
+    if (problem) return;
+    setNewName('');
+    refreshTags();
+  };
+
+  const handleRename = async (tag, name) => {
+    const problem = await sendTagChange(`${tag.id}/`, 'PATCH', name);
+    if (!problem) await refreshTagsAndRecipes();
+    return problem;
+  };
+
+  const closeDelete = () => {
+    setTagToDelete(null);
+    setDeleteError(null);
+  };
 
   const handleDelete = async () => {
-    setError(null);
-    try {
-      const response = await apiFetch(`/api/recipes/tags/${tagToDelete.id}/`, { method: 'DELETE' });
-      if (!response.ok) {
-        setError(`Could not delete tag (status ${response.status})`);
-        return;
-      }
-      queryClient.invalidateQueries({ queryKey: queryKeys.tags });
-      queryClient.invalidateQueries({ queryKey: queryKeys.recipes });
-      setTagToDelete(null);
-    } catch {
-      setError('Could not delete tag (network error)');
+    const problem = await sendTagChange(`${tagToDelete.id}/`, 'DELETE');
+    if (problem) {
+      setDeleteError(problem);
+      return;
     }
+    refreshTagsAndRecipes();
+    closeDelete();
   };
 
   return (
     <div className="m-1">
       <PageHeader title="Edit Recipe Tags" backTo="/" />
 
-      {tags.length === 0 ? (
+      <form onSubmit={handleAdd} className="flex gap-1">
+        <input
+          type="text"
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          maxLength={50}
+          placeholder="New tag name"
+          aria-label="New tag name"
+          className="flex-1 min-w-0 p-1 text-body-2 rounded-lg bg-white box-border text-dark-green placeholder:text-gray-400"
+        />
+        <button
+          type="submit"
+          disabled={adding || !newName.trim()}
+          className="bg-blue hover:bg-blue-dark text-beige px-3 rounded-lg cursor-pointer text-body-2 disabled:opacity-50"
+        >
+          Add
+        </button>
+      </form>
+      <ErrorText>{addError}</ErrorText>
+
+      <ErrorText>{isError ? 'Could not load your tags' : null}</ErrorText>
+      {!isPending && !isError && tags.length === 0 && (
         <p className="text-dark-green text-body-1 text-center mt-8">No tags yet.</p>
       ) : (
         <div className="flex flex-col gap-1 mt-3">
@@ -59,15 +122,20 @@ function EditTags() {
           ))}
         </div>
       )}
+      <ul className="flex flex-col gap-1 mt-3">
+        {tags.map((tag) => (
+          <TagRow key={tag.id} tag={tag} onRename={handleRename} onDelete={setTagToDelete} />
+        ))}
+      </ul>
 
       <ConfirmModal
         open={tagToDelete != null}
-        onClose={() => setTagToDelete(null)}
+        onClose={closeDelete}
         title="Delete Tag"
-        message={`Are you sure you want to delete "${tagToDelete?.name}"?`}
+        message={`Are you sure you want to delete "${tagToDelete?.name}"? It will also be removed from your recipes.`}
         confirmLabel="Delete"
         onConfirm={handleDelete}
-        error={error}
+        error={deleteError}
       />
     </div>
   );

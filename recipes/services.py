@@ -8,6 +8,7 @@ import requests
 import anthropic
 import jiter
 import yt_dlp
+from functools import wraps
 from urllib.parse import urlparse, urljoin
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -34,24 +35,16 @@ HEADERS = {
 
 
 def build_extraction_prompt(existing_tags=None):
-    """
-    Builds the extraction prompt, optionally including the user's existing
-    tag vocabulary so Claude prefers reusing tags ("one-pot") instead of
-    inventing near-duplicates ("one pot meal") on every new recipe.
-    """
-    existing_tags = existing_tags or []
-
     if existing_tags:
+        tag_schema = 'array of up to 5 tags from the allowed tags below'
         tag_guidance = (
-            f"This user already has these tags in their collection: {existing_tags}. "
-            "Prefer reusing an existing tag over inventing a new, similar one "
-            "(e.g. reuse \"one-pot\" rather than creating \"one pot meal\"). "
-            "You may still add a genuinely new tag if nothing existing fits."
+            f"Allowed tags: {json.dumps(existing_tags, ensure_ascii=False)}. Only use tags from this list, "
+            "copied exactly as written. Never make up, reword or combine tags. "
+            "Only pick tags that clearly fit the recipe, and use an empty array if none do."
         )
     else:
-        tag_guidance = (
-            "This user has no existing tags yet, so choose sensible, common. " 
-        )
+        tag_schema = 'always an empty array'
+        tag_guidance = "Do not suggest any tags."
 
     return f"""You are extracting a recipe. Return ONLY valid JSON, no other text, no markdown code fences.
 
@@ -71,8 +64,7 @@ Use this exact schema:
     use the exact name and amount from the ingredients list. Show the amount as a fraction instead of a decimal.
     use the abbreviated unit from the ingredients list. If no amount is given, do not make one up.), if there are 
     no steps do not invent any, just return an empty string
-  "tags": array of up to 5 short capitalized strings describing the recipe
-    (e.g. cuisine, main ingredient)
+  "tags": {tag_schema}
 }}
 
 Rules:
@@ -83,11 +75,6 @@ Rules:
 - Never change a unit without also converting its amount to match.
 - Preserve the original step wording as closely as possible rather than paraphrasing.
 - {tag_guidance}
-- Keep tags short (1-3 words each), capitalized, and genuinely useful for filtering, don't pad the list just to reach 5." 
-    "Do not make tags for specific ingredients EXCLUDING meats. (For example, Do not make a tag for carrots,
-        but make one for chicken.) " 
-    "Do not make tags for meal types (e.g. \"dinner\", \"lunch\", \"breakfast\"). " 
-    "Do not make tags for dietary restrictions (e.g. \"gluten-free\", \"vegan\"). " 
 """
 
 
@@ -262,20 +249,34 @@ def get_shopping_item_category(name):
     return category
 
 
-def _capitalize_tags(result):
-    """
-    Ensures extracted tags are capitalized regardless of what the model
-    actually returned, rather than relying solely on the prompt.
-    """
-    result['tags'] = [t.strip().capitalize() for t in result.get('tags') or [] if t.strip()]
-    return result
+def _keep_own_tags(recipe, own_tags):
+    if 'tags' not in recipe:
+        return recipe
+    suggested = {str(tag).strip().lower() for tag in recipe['tags'] or []}
+    return {**recipe, 'tags': [tag for tag in own_tags or [] if tag.lower() in suggested]}
+
+
+def _only_own_tags(extract):
+    @wraps(extract)
+    def extract_with_own_tags(*args, existing_tags=None, **kwargs):
+        events = extract(*args, existing_tags=existing_tags, **kwargs)
+        while True:
+            try:
+                event = next(events)
+            except StopIteration as done:
+                return _keep_own_tags(done.value, existing_tags)
+            if event['type'] == 'partial':
+                event = _partial(_keep_own_tags(event['recipe'], existing_tags))
+            yield event
+    return extract_with_own_tags
 
 
 # ---------- image extraction ----------
+@_only_own_tags
 def extract_recipe_from_image(image_file, existing_tags=None):
     """
     image_file: a file-like object (e.g. from request.FILES) or raw bytes
-    existing_tags: list of tag name strings already used by this user
+    existing_tags: list of tag names the user has added, the only ones allowed
     Returns a dict matching the Recipe/Ingredient schema, ready for review.
     """
     image_bytes = image_file.read() if hasattr(image_file, 'read') else image_file
@@ -300,15 +301,16 @@ def extract_recipe_from_image(image_file, existing_tags=None):
     ]
 
     yield _status('Reading your photo...')
-    return _capitalize_tags((yield from _stream_claude_recipe(content)))
+    return (yield from _stream_claude_recipe(content))
 
 
 # ---------- url fetching ----------
+@_only_own_tags
 def extract_recipe_from_url(url, existing_tags=None, user_prompt=None):
     """
     Tries structured JSON-LD data first (cheaper, cleaner). Falls back to
     scraped visible text if no structured data is found.
-    existing_tags: list of tag name strings already used by this user
+    existing_tags: list of tag names the user has added, the only ones allowed
     """
     yield _status('Opening the page...')
     recipe_json_ld = fetch_json_ld_recipe(url)
@@ -337,7 +339,7 @@ def extract_recipe_from_url(url, existing_tags=None, user_prompt=None):
     result = yield from _stream_claude_recipe(content)
     result['image_url'] = image_url  # attach separately, not part of the LLM's job
 
-    return _capitalize_tags(result)
+    return result
 
 
 # ---------- free-text prompt ----------
@@ -367,6 +369,7 @@ def _with_user_description(content, user_prompt):
     )
 
 
+@_only_own_tags
 def extract_recipe_from_prompt(text, existing_tags=None):
     """
     Turns a casual, typed-out description ("add 1 egg and 4 cups of flour
@@ -382,7 +385,7 @@ def extract_recipe_from_prompt(text, existing_tags=None):
         f"Description:\n{text}"
     )
     yield _status('Writing up your recipe...')
-    return _capitalize_tags((yield from _stream_claude_recipe(content)))
+    return (yield from _stream_claude_recipe(content))
 
 
 # ---------- tiktok ----------
@@ -517,7 +520,8 @@ def copy_recipe_for_user(original, owner):
             notes=ingredient.notes,
         )
 
-    copy.tags.set(original.tags.all())
+    original_tags = {tag.name.lower() for tag in original.tags.all()}
+    copy.tags.set([tag for tag in owner.tags.all() if tag.name.lower() in original_tags])
     return copy
 
 
@@ -591,6 +595,7 @@ def _combine_passes(first, second):
     return combined
 
 
+@_only_own_tags
 def extract_recipe_from_tiktok(url, existing_tags=None, user_prompt=None):
     """
     Tries the video's caption (and anything the user typed) first. Only if
@@ -614,7 +619,7 @@ def extract_recipe_from_tiktok(url, existing_tags=None, user_prompt=None):
 
     if not result or not _has_ingredients_and_steps(result):
         if result:
-            yield _partial(_capitalize_tags(result))
+            yield _partial(result)
         yield _status('Listening to the video...')
         transcript = transcribe_tiktok_audio(url, info)
         if transcript:
@@ -637,7 +642,7 @@ def extract_recipe_from_tiktok(url, existing_tags=None, user_prompt=None):
     result['image_url'] = image_url  # reuses the existing image-from-URL download path
     result['source_url'] = source_url
 
-    return _capitalize_tags(result)
+    return result
 
 
 def fetch_json_ld_recipe(url):

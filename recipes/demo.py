@@ -10,7 +10,10 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from .models import DemoAccount, Recipe, ShoppingList, ShoppingListItem, get_or_create_tag
+from .demo_recipes import DEMO_RECIPES
 from .models import DemoAccount, Recipe, ShoppingList, ShoppingListItem
+from .serializers import RecipeSerializer
 from .services import copy_recipe_for_user
 
 DEMO_ACCOUNT_MAX_AGE = timedelta(hours=24)
@@ -75,12 +78,14 @@ def cleanup_stale_demo_accounts():
     User.objects.filter(id__in=list(stale_user_ids)).delete()
 
 
+def add_starter_recipes(user):
+    for recipe in DEMO_RECIPES:
+        serializer = RecipeSerializer(data={**recipe, 'steps': '\n'.join(recipe['steps'])})
+        serializer.is_valid(raise_exception=True)
+        serializer.save(owner=user)
+
+
 def provision_demo_account():
-    """
-    Creates a fresh, isolated guest account for a new demo visitor, seeded
-    with a couple of copied template recipes and a starter shopping list so
-    the home page isn't empty on first look.
-    """
     cleanup_stale_demo_accounts()
 
     username = f'demo_{secrets.token_hex(4)}'
@@ -88,11 +93,14 @@ def provision_demo_account():
     user.set_unusable_password()
     user.save()
     DemoAccount.objects.create(user=user)
+    add_starter_recipes(user)
 
     template_recipes = Recipe.objects.filter(
         owner__demo_account__is_template=True, saved_from__isnull=True
     ).order_by('?')[:TEMPLATE_RECIPES_TO_COPY]
     for original in template_recipes:
+        for tag in original.tags.all():
+            get_or_create_tag(user, tag.name)
         copy_recipe_for_user(original, user)
 
     shopping_list = ShoppingList.objects.create(owner=user, name='Groceries')

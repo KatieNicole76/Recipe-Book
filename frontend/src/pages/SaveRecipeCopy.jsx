@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetchJson } from '../api';
 import { queryKeys } from '../queryKeys';
 import { useGoBack } from '../hooks/useGoBack';
+import { useTags } from '../hooks/useTags';
 import PageHeader from '../components/PageHeader';
 import ErrorText from '../components/ErrorText';
 import RecipeReviewForm from '../components/RecipeReviewForm';
@@ -24,6 +25,10 @@ function SaveRecipeCopy() {
     queryFn: () => apiFetchJson(`/api/recipes/${id}/`),
   });
 
+  const { data: ownTags, isError: tagsFailed } = useTags();
+  const originalTags = new Set(recipe?.tags?.map((name) => name.toLowerCase()));
+  const sharedTags = ownTags?.map((tag) => tag.name).filter((name) => originalTags.has(name.toLowerCase()));
+
   const handleSaved = (saved) => {
     queryClient.invalidateQueries({ queryKey: queryKeys.recipes });
     queryClient.invalidateQueries({ queryKey: queryKeys.tags });
@@ -36,10 +41,11 @@ function SaveRecipeCopy() {
       <PageHeader title="Edit Before Saving" backTo={`/recipe/${id}`} />
 
       <ErrorText>{isError ? 'Recipe not found' : null}</ErrorText>
+      <ErrorText>{tagsFailed ? 'Could not load your tags' : null}</ErrorText>
 
-      {recipe && (
+      {recipe && ownTags && (
         <RecipeReviewForm
-          initialData={recipe}
+          initialData={{ ...recipe, tags: sharedTags }}
           savedFromId={id}
           saveButtonLabel="Save to Your Cookbook"
           discardLabel="Cancel"

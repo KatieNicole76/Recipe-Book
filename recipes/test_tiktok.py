@@ -35,7 +35,7 @@ class TiktokExtractionTests(SimpleTestCase):
                 mock.patch.object(services, 'transcribe_tiktok_audio', return_value=transcript) as self.transcribe, \
                 mock.patch.object(services, '_stream_claude_recipe', side_effect=fake_claude(claude)) as self.claude:
             self.events = []
-            events = services.extract_recipe_from_tiktok(URL, user_prompt=user_prompt)
+            events = services.extract_recipe_from_tiktok(URL, existing_tags=['Quick', 'Spicy'], user_prompt=user_prompt)
             while True:
                 try:
                     self.events.append(next(events))
