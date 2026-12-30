@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ErrorText from '../components/ErrorText';
 
+const SECONDARY_BUTTON_CLASSES = `flex-1 text-center whitespace-nowrap border border-blue text-blue hover:bg-white/50
+  text-body-2 py-2 rounded-full font-bold cursor-pointer disabled:opacity-50`;
+
 function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -81,21 +84,20 @@ function LoginPage() {
           {loading ? 'Logging in...' : 'Log In'}
         </button>
 
-        <Link
-          to="/request-account"
-          className="block w-full text-center border border-blue text-blue text-body-1 py-2 rounded-full font-bold mb-3"
-        >
-          New Account
-        </Link>
+        <div className="flex gap-1 mb-3">
+          <Link to="/request-account" className={SECONDARY_BUTTON_CLASSES}>
+            New Account
+          </Link>
 
-        <button
-          type="button"
-          onClick={handleTryDemo}
-          disabled={demoLoading}
-          className="w-full bg-transparent border border-dark-green text-dark-green text-body-1 py-2 rounded-full font-bold cursor-pointer disabled:opacity-50 mb-3"
-        >
-          {demoLoading ? 'Starting demo...' : 'Try the Demo'}
-        </button>
+          <button
+            type="button"
+            onClick={handleTryDemo}
+            disabled={demoLoading}
+            className={SECONDARY_BUTTON_CLASSES}
+          >
+            {demoLoading ? 'Starting...' : 'Try the Demo'}
+          </button>
+        </div>
       </form>
     </div>
   );
