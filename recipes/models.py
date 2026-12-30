@@ -37,7 +37,6 @@ class Recipe(models.Model):
     source_url = models.URLField(max_length=500, blank=True)
     steps = models.TextField(help_text="Numbered steps")
     recipe_type = models.CharField(max_length=20, choices=RECIPE_TYPE_CHOICES, default='dinner')
-    is_meal_preppable = models.BooleanField(default=False)
     tags = models.ManyToManyField(Tag, blank=True, related_name='recipes')
     created_at = models.DateTimeField(auto_now_add=True)
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='recipes')
@@ -52,7 +51,6 @@ class Ingredient(models.Model):
         ('tsp', 'Teaspoon'),
         ('tbsp', 'Tablespoon'),
         ('cup', 'Cup'),
-        ('fl_oz', 'Fluid Ounce'),
         ('g', 'Gram'),
         ('oz', 'Ounce'),
         ('lb', 'Pound'),

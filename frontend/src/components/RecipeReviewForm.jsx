@@ -5,6 +5,8 @@ import CustomSelect from './CustomSelect';
 import Pill from './Pill';
 import CheckboxModal from './CheckboxModal';
 import PhotoPicker from './PhotoPicker';
+import PhotoCropModal from './PhotoCropModal';
+import CroppedPhoto from './CroppedPhoto';
 import ErrorText from './ErrorText';
 import Collapsible from './Collapsible';
 import ExtractionStatus from './ExtractionStatus';
@@ -16,7 +18,7 @@ import { extractedRowKey, mergeExtraction } from '../utils/mergeExtraction';
 import { prepareRecipeForSave, saveRecipe, linkRecipeSource, fetchTiktokPreview, isTiktokUrl } from '../utils/recipeApi';
 
 const RECIPE_TYPES = ['dinner', 'lunch', 'breakfast', 'dessert', 'side', 'snack', 'other'];
-const UNITS = ['tsp', 'tbsp', 'cup', 'fl_oz', 'g', 'oz', 'lb', 'pinch', 'piece', 'can', 'package', 'whole', ''];
+const UNITS = ['tsp', 'tbsp', 'cup', 'g', 'oz', 'lb', 'pinch', 'piece', 'can', 'package', 'whole', ''];
 // Radix Select treats an empty-string item value as "unset" and falls back
 // to showing the placeholder — this sentinel stands in for the blank/"N/A"
 // unit so it displays and reselects correctly.
@@ -28,28 +30,6 @@ const PENDING = 'motion-safe:animate-pulse';
 
 const makeIngredientKey = () =>
   typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `ing-${Math.random()}`;
-
-/**
- * Generic recipe review/edit form.
- *
- * Props:
- * - initialData: recipe-shaped object (title, recipe_type, is_meal_preppable,
- *   steps, ingredients, tags) to start the form from. Works whether that data
- *   just came from an extraction, or from an existing saved recipe you're editing.
- * - imageFile: optional File to upload alongside the save (only relevant
- *   right after a photo extraction — omit when editing an existing recipe).
- * - recipeId: optional — pass this when editing an existing recipe so saves
- *   PATCH it and a linked source is attached immediately. When omitted (a
- *   fresh extraction, not yet saved), linking a TikTok source only previews
- *   its thumbnail — the actual link/video is attached at save time.
- * - savedFromId: optional — pass this (with recipeId omitted) when editing
- *   a copy of someone else's recipe before saving it to your own cookbook
- *   ("Edit first" from Browse). Marks the new recipe as a copy so it's
- *   excluded from the combined Browse list.
- * - onSaved(savedRecipe): called after a successful save.
- * - onDiscard(): optional — if provided, shows a "Discard" button that calls it.
- * - saveButtonLabel: optional override for the save button's default text.
- */
 
 function RecipeReviewForm({
   initialData = {},
@@ -76,9 +56,6 @@ function RecipeReviewForm({
       amount: ing.amount != null ? roundAmount(ing.amount) : null,
     })),
   }));
-  // New tag names typed in this session that aren't saved to the server
-  // yet — unioned with the cached server list so they show up in the
-  // picker immediately without waiting on a save + refetch.
   const [locallyAddedTags, setLocallyAddedTags] = useState([]);
   const { data: serverTags = [] } = useTags();
   const existingTags = [...new Set([...serverTags.map((t) => t.name), ...locallyAddedTags])];
@@ -93,8 +70,8 @@ function RecipeReviewForm({
   const [photoPreview, setPhotoPreview] = useState(() =>
     imageFile ? URL.createObjectURL(imageFile) : initialData.image_url || initialData.image || null
   );
-  // Tracks only the blob URLs *this component* created (never the server's
-  // own image/image_url strings), so we know exactly what's safe to revoke.
+  const [photoCrop, setPhotoCrop] = useState(null);
+  const [showCropModal, setShowCropModal] = useState(false);
   const objectUrlRef = useRef(null);
 
   const [mergedIncoming, setMergedIncoming] = useState(null);
@@ -102,7 +79,10 @@ function RecipeReviewForm({
     setMergedIncoming(incoming);
     setResult((prev) => mergeExtraction(prev, incoming));
     const showsExtractedPhoto = !photoPreview || photoPreview === mergedIncoming?.image_url;
-    if (incoming.image_url && !photoFile && showsExtractedPhoto) setPhotoPreview(incoming.image_url);
+    if (incoming.image_url && !photoFile && showsExtractedPhoto && incoming.image_url !== photoPreview) {
+      setPhotoPreview(incoming.image_url);
+      setPhotoCrop(null);
+    }
   }
 
   const stepsRef = useRef(null);
@@ -132,6 +112,7 @@ function RecipeReviewForm({
     objectUrlRef.current = url;
     setPhotoFile(file);
     setPhotoPreview(url);
+    setPhotoCrop(null);
   };
 
   useEffect(() => {
@@ -175,7 +156,7 @@ function RecipeReviewForm({
     setResult((prev) => {
       const current = prev.tags || [];
       if (current.some((t) => t.toLowerCase() === trimmed.toLowerCase())) {
-        return prev; // no duplicates
+        return prev;
       }
       return { ...prev, tags: [...current, trimmed] };
     });
@@ -215,7 +196,7 @@ function RecipeReviewForm({
 
     setSaving(true);
     try {
-      const saved = await saveRecipe(cleanedData, { imageFile: photoFile, recipeId, savedFromId });
+      const saved = await saveRecipe(cleanedData, { imageFile: photoFile, imageCrop: photoCrop, recipeId, savedFromId });
       onSaved?.(saved);
     } catch (err) {
       setSaveError(err.message);
@@ -231,22 +212,22 @@ function RecipeReviewForm({
     setLinkingSource(true);
     try {
       if (recipeId) {
-        // Editing an already-saved recipe — link it (and fetch the
-        // thumbnail/video, for TikTok) right away.
         const updated = await linkRecipeSource(recipeId, trimmed);
         setResult((prev) => ({ ...prev, source_url: updated.source_url, image: updated.image }));
-        if (updated.image) setPhotoPreview(updated.image);
+        if (updated.image && !result.image?.endsWith(updated.image)) {
+          setPhotoFile(null);
+          setPhotoPreview(updated.image);
+          setPhotoCrop(null);
+        }
         queryClient.invalidateQueries({ queryKey: queryKeys.recipe(recipeId) });
         queryClient.invalidateQueries({ queryKey: queryKeys.recipes });
         queryClient.invalidateQueries({ queryKey: queryKeys.browseRecipes });
       } else if (isTiktokUrl(trimmed)) {
-        // Still reviewing before the first save (e.g. a photo extraction) —
-        // there's no recipe to attach to yet, so just preview the
-        // thumbnail now; the actual video download happens at save time.
         const preview = await fetchTiktokPreview(trimmed);
         setResult((prev) => ({ ...prev, source_url: preview.source_url }));
         if (preview.thumbnail_url) setPhotoPreview(preview.thumbnail_url);
-        setPhotoFile(null); // the linked video's thumbnail replaces whatever photo was extracted/picked
+        setPhotoFile(null);
+        setPhotoCrop(null);
       } else {
         setResult((prev) => ({ ...prev, source_url: trimmed }));
       }
@@ -277,13 +258,16 @@ function RecipeReviewForm({
     ...addedRows.map((row) => ({ ...row, key: row.ing._key })),
   ];
 
-  const photo = photoPreview && (
+  const photoAlt = result.title ? `Photo of ${result.title}` : 'Recipe photo';
+  const photo = photoPreview && (photoCrop ? (
+    <CroppedPhoto src={photoPreview} alt={photoAlt} crop={photoCrop} fillSquare={reservePhoto} />
+  ) : (
     <img
       src={photoPreview}
-      alt={result.title ? `Photo of ${result.title}` : 'Recipe photo'}
+      alt={photoAlt}
       className={reservePhoto ? 'w-full h-full object-cover' : 'mx-auto max-w-[120px] rounded-lg block mb-2'}
     />
-  );
+  ));
 
   return (
     <div className="pt-5" aria-busy={loading}>
@@ -295,7 +279,7 @@ function RecipeReviewForm({
         {reservePhoto && (loading || photo) && (
           <Collapsible key="photo">
             <div
-              className={`mx-auto w-[120px] h-[120px] rounded-lg overflow-hidden mb-2 bg-white ${photo ? '' : PENDING}`}
+              className={`relative mx-auto w-[120px] h-[120px] rounded-lg overflow-hidden mb-2 bg-white ${photo ? '' : PENDING}`}
             >
               {photo}
             </div>
@@ -304,11 +288,28 @@ function RecipeReviewForm({
       </AnimatePresence>
 
       <div className="flex justify-center mb-4">
-        <PhotoPicker file={photoFile} hasExisting={!!photoPreview} onChange={handlePhotoChange} />
+        <PhotoPicker
+          file={photoFile}
+          hasExisting={!!photoPreview}
+          onChange={handlePhotoChange}
+          onCrop={photoPreview && !loading ? () => setShowCropModal(true) : null}
+        />
       </div>
 
+      {showCropModal && (
+        <PhotoCropModal
+          src={photoPreview}
+          initialCrop={photoCrop}
+          onCrop={(crop) => {
+            setPhotoCrop(crop);
+            setShowCropModal(false);
+          }}
+          onClose={() => setShowCropModal(false)}
+        />
+      )}
+
       <div className="mb-4">
-        <label className="block mb-0.5 ml-0.5 text-body-2 text-dark-green">Source</label>
+        <label className="block mb-0.5 text-h4 text-dark-green">Source</label>
         {result.source_url && !showSourceInput ? (
           <div className="flex items-center gap-2 ml-1">
             <a
@@ -362,7 +363,7 @@ function RecipeReviewForm({
         <ErrorText>{sourceError}</ErrorText>
       </div>
 
-      <label htmlFor="recipe-title" className="block mb-0.5 ml-0.5 text-body-2 text-dark-green">Title</label>
+      <label htmlFor="recipe-title" className="block mb-0.5 text-h4 text-dark-green">Title</label>
       <input
         id="recipe-title"
         type="text"
@@ -371,7 +372,7 @@ function RecipeReviewForm({
         className={`w-full input-field mb-4 ${loading && !result.title ? PENDING : ''}`}
       />
 
-      <label className="block mb-0.5 ml-0.5 text-body-2 text-dark-green">Recipe Type</label>
+      <label className="block mb-0.5 text-h4 text-dark-green">Recipe Type</label>
       <div className="mb-4">
         <CustomSelect
           value={result.recipe_type || 'other'}
@@ -382,20 +383,10 @@ function RecipeReviewForm({
         />
       </div>
 
-      <label className="flex items-center gap-1 mb-4 ml-0.5 text-body-1 text-dark-green">
-        <input
-          type="checkbox"
-          checked={result.is_meal_preppable || false}
-          onChange={(e) => updateField('is_meal_preppable', e.target.checked)}
-          className="w-2 h-2 accent-blue cursor-pointer"
-        />
-        Meal preppable
-      </label>
-
-      <label className="text-dark-green text-h4">Tags</label>
+      <label className="block mb-0.5 text-h4 text-dark-green">Tags</label>
 
       {result.tags?.length > 0 && (
-        <div className="flex gap-1 flex-wrap my-2">
+        <div className="flex gap-1 flex-wrap mt-2 mb-4">
           {result.tags.map((tag) => (
             <Pill key={tag} label={tag} active onRemove={() => removeTag(tag)} onClick={() => { }} />
           ))}
@@ -403,7 +394,7 @@ function RecipeReviewForm({
       )}
 
       {loading && !result.tags?.length && (
-        <div aria-hidden="true" className="flex gap-1 my-2">
+        <div aria-hidden="true" className="flex gap-1 mt-2 mb-4">
           {['w-10', 'w-8'].map((width) => (
             <span key={width} className={`${width} px-2 rounded-full text-body-2 border border-white bg-white ${PENDING}`}>
               &nbsp;
@@ -412,10 +403,11 @@ function RecipeReviewForm({
         </div>
       )}
 
-      <button onClick={() => setShowTagModal(true)}
-        className="text-blue hover:text-blue-dark text-body-1 cursor-pointer ml-1 mb-3">
-        + Add Tag
-      </button>
+      <div className="mb-4">
+        <button type="button" onClick={() => setShowTagModal(true)} className="text-blue hover:text-blue-dark text-body-1 cursor-pointer ml-1">
+          + Add Tag
+        </button>
+      </div>
 
       <CheckboxModal
         open={showTagModal}
@@ -429,7 +421,7 @@ function RecipeReviewForm({
         addNewLabel="+ Add New"
       />
 
-      <h3 className="text-dark-green text-h4 mb-2">Ingredients</h3>
+      <h3 className="block mb-0.5 text-h4 text-dark-green">Ingredients</h3>
       <AnimatePresence initial={false}>
         {rows.map(({ key, ing, index }) => (
           <Collapsible key={key}>
@@ -486,11 +478,13 @@ function RecipeReviewForm({
           </Collapsible>
         ))}
       </AnimatePresence>
-      <button onClick={addIngredient} className="text-blue hover:text-blue-dark text-body-1 cursor-pointer">
-        + Add Ingredient
-      </button>
+      <div className="mb-4">
+        <button type="button" onClick={addIngredient} className="text-blue hover:text-blue-dark text-body-1 cursor-pointer ml-1">
+          + Add Ingredient
+        </button>
+      </div>
 
-      <h3 className="text-dark-green text-h4 mt-5 mb-2">Steps</h3>
+      <h3 className="block mb-0.5 text-h4 text-dark-green">Steps</h3>
       <textarea
         ref={stepsRef}
         aria-label="Steps"

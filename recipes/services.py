@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
 
-UNIT_OPTIONS = ['tsp', 'tbsp', 'cup', 'fl_oz', 'g', 'oz', 'lb', 'pinch', 'piece', 'can', 'package', 'whole', '']
+UNIT_OPTIONS = ['tsp', 'tbsp', 'cup', 'g', 'oz', 'lb', 'pinch', 'piece', 'can', 'package', 'whole', '']
 RECIPE_TYPE_OPTIONS = ['dinner', 'lunch', 'breakfast', 'dessert', 'snack', 'side', 'other']
 SHOPPING_CATEGORY_OPTIONS = [
     'frozen', 'produce', 'dairy', 'meat_seafood', 'bakery',
@@ -72,6 +72,7 @@ Rules:
 - For amount, convert fractions to decimals (e.g. "1 1/2" becomes 1.5). If no clear number, use null.
 - For unit, pick the closest match from the allowed list. If none fit, attempt to convert to one that will. If you cannot, use "".
 - Pounds ("lb", "lbs", "pound") use the unit "lb" with the amount unchanged (e.g. "1 lb" is amount 1, unit "lb").
+- Fluid ounces ("fl oz", "fluid ounce") use the unit "oz" with the amount unchanged (e.g. "8 fl oz" is amount 8, unit "oz").
 - Never change a unit without also converting its amount to match.
 - Preserve the original step wording as closely as possible rather than paraphrasing, but drop any leading
   step number, label or bullet. Keep numbers that are part of the instruction (e.g. "2 cups", "350 degrees").
@@ -494,12 +495,6 @@ def download_tiktok_video(url):
 
 
 def copy_recipe_for_user(original, owner):
-    """
-    Clones a recipe verbatim for a new owner — the "Save to your cookbook"
-    flow, and demo-account seeding. saved_from marks it as a copy so it's
-    excluded from the combined Browse list (otherwise it'd show up twice,
-    once for each owner).
-    """
     copy = Recipe.objects.create(
         owner=owner,
         title=original.title,
@@ -508,7 +503,6 @@ def copy_recipe_for_user(original, owner):
         source_url=original.source_url,
         steps=original.steps,
         recipe_type=original.recipe_type,
-        is_meal_preppable=original.is_meal_preppable,
         saved_from=original,
     )
 

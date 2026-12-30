@@ -1,7 +1,9 @@
 import json
 from decimal import Decimal
+from importlib import import_module
 from unittest import mock
 
+from django.apps import apps
 from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
@@ -37,6 +39,25 @@ class ExtractionUnitTests(SimpleTestCase):
         prompt = services.build_extraction_prompt()
         self.assertIn(str(services.UNIT_OPTIONS), prompt)
         self.assertIn('"1 lb" is amount 1, unit "lb"', prompt)
+
+
+    def test_prompt_turns_fluid_ounces_into_ounces(self):
+        self.assertNotIn('fl_oz', services.UNIT_OPTIONS)
+        self.assertIn('"8 fl oz" is amount 8, unit "oz"', services.build_extraction_prompt())
+
+
+class FluidOunceMigrationTests(TestCase):
+    def test_saved_fluid_ounces_become_ounces(self):
+        user = User.objects.create_user('cook')
+        recipe = Recipe.objects.create(owner=user, title='Punch')
+        ingredient = Ingredient.objects.create(recipe=recipe, name='juice', amount=8, unit='fl_oz')
+        item = ShoppingList.objects.create(owner=user, name='Party').items.create(name='juice', amount=4, unit='fl_oz')
+        migration = import_module('recipes.migrations.0016_remove_meal_preppable_and_fluid_ounces')
+        migration.use_ounces(apps, None)
+        ingredient.refresh_from_db()
+        item.refresh_from_db()
+        self.assertEqual((ingredient.amount, ingredient.unit), (8, 'oz'))
+        self.assertEqual((item.amount, item.unit), (4, 'oz'))
 
 
 class PoundApiTests(TestCase):

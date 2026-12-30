@@ -31,6 +31,7 @@ from .services import (
     remember_shopping_item_category,
     HEADERS,
 )
+from .photo_crop import PhotoCropError, crop_photo, parse_crop
 from .demo import is_demo_user, same_demo_partition, check_and_increment_demo_limit, DEMO_EXTRACTION_LIMIT, DEMO_CATEGORIZATION_LIMIT
 from .demo_recipes import DEMO_RECIPE_TITLES
 from .unit_conversion import convert_amount
@@ -153,21 +154,19 @@ def extract_recipe_from_prompt_view(request):
 @permission_classes([IsAuthenticated])
 def save_recipe(request):
     uploaded_image = request.FILES.get('image_file')
+    try:
+        crop = parse_crop(request.data.get('image_crop'))
+    except PhotoCropError as error:
+        return Response({'photo': [str(error)]}, status=400)
 
-    # Set when this save is "edit first" on a recipe saved from Browse — the
-    # new recipe is a fork of saved_from, not a from-scratch creation, so a
-    # photo/video the user didn't touch should still carry over from it.
     saved_from = Recipe.objects.filter(pk=request.data.get('saved_from')).first()
     if saved_from and not same_demo_partition(request.user, saved_from.owner):
-        saved_from = None  # cross-partition fork attempt — silently ignore, not a real fork
+        saved_from = None
 
     if uploaded_image:
-        # multipart form data — rebuild a plain dict, parsing JSON-in-a-string
-        # fields (ingredients, tag_names) back into real lists
         data = {
             'title': request.data.get('title', ''),
             'recipe_type': request.data.get('recipe_type', 'other'),
-            'is_meal_preppable': request.data.get('is_meal_preppable') in ('true', 'True', True),
             'steps': request.data.get('steps', ''),
             'ingredients': json.loads(request.data.get('ingredients', '[]')),
             'tag_names': json.loads(request.data.get('tag_names', '[]')),
@@ -189,15 +188,6 @@ def save_recipe(request):
     if saved_from:
         recipe.saved_from = saved_from
 
-    # A linked TikTok's thumbnail/video wins as the recipe's photo — even
-    # over an uploaded/extracted photo — since linking one is the user
-    # saying "use this video's thumbnail instead". If the fetch fails
-    # (network issue, dead link), fall back to whatever photo was already
-    # provided rather than leaving the recipe with no photo at all.
-    # An explicitly uploaded photo is the user's own choice (the form
-    # clears it when a TikTok is linked, so one only arrives if they picked
-    # it afterward) — it keeps the video but must not lose the photo to the
-    # TikTok thumbnail.
     if recipe.source_url and is_tiktok_url(recipe.source_url):
         apply_tiktok_media(recipe, recipe.source_url, set_image=not uploaded_image)
 
@@ -214,8 +204,14 @@ def save_recipe(request):
         except requests.RequestException as e:
             logger.warning('Could not download recipe image from %s: %s', image_url, e)
     elif not recipe.image and saved_from and saved_from.image:
-        # "Edit first" from Browse, photo left untouched — keep the original's.
         recipe.image = saved_from.image
+
+    if crop and recipe.image:
+        try:
+            crop_photo(recipe, crop)
+        except PhotoCropError as error:
+            recipe.delete()
+            return Response({'photo': [str(error)]}, status=400)
 
     if not recipe.video and saved_from and saved_from.video:
         recipe.video = saved_from.video
@@ -302,31 +298,39 @@ class RecipeDetailView(RetrieveAPIView):
 def update_recipe(request, pk):
     recipe = get_object_or_404(Recipe, pk=pk, owner=request.user)
     uploaded_image = request.FILES.get('image_file')
+    try:
+        crop = parse_crop(request.data.get('image_crop'))
+    except PhotoCropError as error:
+        return Response({'photo': [str(error)]}, status=400)
 
     if uploaded_image:
-        # multipart form data — rebuild a plain dict, parsing JSON-in-a-string
-        # fields (ingredients, tag_names) back into real lists
         data = {
             'title': request.data.get('title', ''),
             'recipe_type': request.data.get('recipe_type', 'other'),
-            'is_meal_preppable': request.data.get('is_meal_preppable') in ('true', 'True', True),
             'steps': request.data.get('steps', ''),
             'ingredients': json.loads(request.data.get('ingredients', '[]')),
             'tag_names': json.loads(request.data.get('tag_names', '[]')),
         }
     else:
         data = request.data.copy()
-        data.pop('image', None)      # never accept the existing image URL back as a write
-        data.pop('image_url', None)  # editing has no "fetch from URL" step — only a fresh upload changes the photo
+        data.pop('image', None)
+        data.pop('image_url', None)
 
     serializer = RecipeSerializer(data=data)
     if not serializer.is_valid():
         return Response(serializer.errors, status=400)
     validated = serializer.validated_data
 
+    if uploaded_image:
+        recipe.image = uploaded_image
+    if crop and recipe.image:
+        try:
+            crop_photo(recipe, crop)
+        except PhotoCropError as error:
+            return Response({'photo': [str(error)]}, status=400)
+
     recipe.title = validated['title']
     recipe.recipe_type = validated['recipe_type']
-    recipe.is_meal_preppable = validated['is_meal_preppable']
     recipe.steps = validated['steps']
     recipe.save()
 
@@ -339,10 +343,6 @@ def update_recipe(request, pk):
         name = name.strip()
         if name:
             recipe.tags.add(get_or_create_tag(request.user, name))
-
-    if uploaded_image:
-        recipe.image = uploaded_image
-        recipe.save()
 
     return Response(RecipeSerializer(recipe).data, status=200)
 

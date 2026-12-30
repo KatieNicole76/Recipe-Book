@@ -26,11 +26,8 @@ class RecipeSerializer(serializers.ModelSerializer):
     ingredients = IngredientSerializer(many=True)
     owner = serializers.ReadOnlyField(source='owner.username')
 
-    # Read side: plain list of tag name strings, e.g. ["spicy", "one-pot"]
     tags = serializers.SlugRelatedField(many=True, read_only=True, slug_field='name')
 
-    # Write side: accept a plain list of tag name strings from the client.
-    # Not required — a recipe can be saved with no tags at all.
     tag_names = serializers.ListField(
         child=serializers.CharField(max_length=50),
         write_only=True,
@@ -40,7 +37,7 @@ class RecipeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Recipe
         fields = [
-            'id', 'title', 'image', 'video', 'source_url', 'steps', 'recipe_type', 'is_meal_preppable',
+            'id', 'title', 'image', 'video', 'source_url', 'steps', 'recipe_type',
             'ingredients', 'owner', 'tags', 'tag_names', 'created_at',
         ]
         read_only_fields = ['video']

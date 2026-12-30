@@ -33,11 +33,11 @@ export default defineConfig([
           message: 'Do not override the padding or text size set by input-field or input-field-sm.',
         },
         {
-          selector: "JSXOpeningElement[name.name=/^(button|a|Link)$/] > JSXAttribute[name.name='className'] :matches(Literal[value=/^(?![\\s\\S]*(^|\\s)(btn|btn-sm|btn-icon|btn-icon-lg)(\\s|$))(?![\\s\\S]*(^|\\s)text-left(\\s|$))(?=[\\s\\S]*(^|\\s)rounded-)(?=[\\s\\S]*(^|\\s)(bg-|border|rounded-full))/], TemplateElement[value.raw=/^(?![\\s\\S]*(^|\\s)(btn|btn-sm|btn-icon|btn-icon-lg)(\\s|$))(?![\\s\\S]*(^|\\s)text-left(\\s|$))(?=[\\s\\S]*(^|\\s)rounded-)(?=[\\s\\S]*(^|\\s)(bg-|border|rounded-full))/])",
-          message: 'Size buttons with btn or btn-sm, and round icon buttons with btn-icon or btn-icon-lg.',
+          selector: "JSXOpeningElement[name.name=/^(button|a|Link)$/] > JSXAttribute[name.name='className'] :matches(Literal[value=/^(?![\\s\\S]*(^|\\s)(btn|btn-sm|btn-xs|btn-icon|btn-icon-lg)(\\s|$))(?![\\s\\S]*(^|\\s)text-left(\\s|$))(?=[\\s\\S]*(^|\\s)rounded-)(?=[\\s\\S]*(^|\\s)(bg-|border|rounded-full))/], TemplateElement[value.raw=/^(?![\\s\\S]*(^|\\s)(btn|btn-sm|btn-xs|btn-icon|btn-icon-lg)(\\s|$))(?![\\s\\S]*(^|\\s)text-left(\\s|$))(?=[\\s\\S]*(^|\\s)rounded-)(?=[\\s\\S]*(^|\\s)(bg-|border|rounded-full))/])",
+          message: 'Size buttons with btn, btn-sm or btn-xs, and round icon buttons with btn-icon or btn-icon-lg.',
         },
         {
-          selector: "JSXAttribute[name.name='className'] :matches(Literal[value=/^(?=[\\s\\S]*(^|\\s)btn(-sm|-icon|-icon-lg)?(\\s|$))(?=[\\s\\S]*(^|\\s)(p|px|py|h|min-h|text-body|text-h)-[\\[0-9])/], TemplateElement[value.raw=/^(?=[\\s\\S]*(^|\\s)btn(-sm|-icon|-icon-lg)?(\\s|$))(?=[\\s\\S]*(^|\\s)(p|px|py|h|min-h|text-body|text-h)-[\\[0-9])/])",
+          selector: "JSXAttribute[name.name='className'] :matches(Literal[value=/^(?=[\\s\\S]*(^|\\s)btn(-sm|-xs|-icon|-icon-lg)?(\\s|$))(?=[\\s\\S]*(^|\\s)(p|px|py|h|min-h|text-body|text-h)-[\\[0-9])/], TemplateElement[value.raw=/^(?=[\\s\\S]*(^|\\s)btn(-sm|-xs|-icon|-icon-lg)?(\\s|$))(?=[\\s\\S]*(^|\\s)(p|px|py|h|min-h|text-body|text-h)-[\\[0-9])/])",
           message: 'Do not override the padding, height or text size set by the btn classes.',
         },
         {
