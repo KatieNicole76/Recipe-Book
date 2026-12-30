@@ -17,8 +17,7 @@ import { useGoBack } from '../hooks/useGoBack';
  *   defaults to an empty spacer so the title stays centered
  */
 // Shared round blue icon-button look (back arrow, header actions) so they're all the same size.
-export const HEADER_ICON_BUTTON_CLASSES = `bg-blue hover:bg-blue-dark rounded-full p-1 flex items-center justify-center
-  z-20 w-3.5 h-3.5 cursor-pointer`;
+export const HEADER_ICON_BUTTON_CLASSES = `btn-icon bg-blue hover:bg-blue-dark rounded-full z-20 cursor-pointer`;
 
 function PageHeader({ title, backTo = '/', onBack, action = null }) {
   const goBack = useGoBack(backTo);
@@ -30,7 +29,7 @@ function PageHeader({ title, backTo = '/', onBack, action = null }) {
 
       <h1 className="text-dark-green text-h2 my-3 flex-1 text-center">{title}</h1>
 
-      {action || <div className="w-3.5 h-3.5" />}
+      {action || <div className="w-4 h-4" />}
     </div>
   );
 }

@@ -75,7 +75,7 @@ function PendingAccounts() {
                 onClick={() => handleApprove(request.id)}
                 disabled={approvingId !== null}
                 aria-label={`Approve ${request.name}`}
-                className="flex-1 bg-blue hover:bg-blue-dark text-beige text-body-1 py-1 rounded-full font-bold cursor-pointer disabled:opacity-50"
+                className="flex-1 btn bg-blue hover:bg-blue-dark text-beige rounded-full font-bold cursor-pointer disabled:opacity-50"
               >
                 {approvingId === request.id ? 'Approving...' : 'Approve'}
               </button>
@@ -84,7 +84,7 @@ function PendingAccounts() {
                 onClick={() => setDenying(request)}
                 disabled={approvingId !== null}
                 aria-label={`Deny ${request.name}`}
-                className="flex-1 border border-danger text-danger text-body-1 py-1 rounded-full font-bold cursor-pointer disabled:opacity-50"
+                className="flex-1 btn border border-danger text-danger rounded-full font-bold cursor-pointer disabled:opacity-50"
               >
                 Deny
               </button>

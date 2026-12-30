@@ -51,7 +51,7 @@ function MealPlanAddRecipes() {
           type="button"
           onClick={handleAdd}
           disabled={selectedIds.length === 0 || saving}
-          className="w-full bg-blue hover:bg-blue-dark text-beige text-body-1 py-1 rounded-full font-bold cursor-pointer disabled:opacity-50"
+          className="w-full btn bg-blue hover:bg-blue-dark text-beige rounded-full font-bold cursor-pointer disabled:opacity-50"
         >
           {saving ? 'Adding...' : selectedIds.length > 0 ? `Add ${selectedIds.length} to Plan` : 'Select recipes to add'}
         </button>

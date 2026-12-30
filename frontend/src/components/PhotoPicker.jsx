@@ -25,7 +25,7 @@ function PhotoPicker({ file, hasExisting = false, onChange }) {
       <button
         type="button"
         onClick={() => inputRef.current.click()}
-        className="bg-blue hover:bg-blue-dark text-beige px-2 py-0.5 rounded-xl cursor-pointer text-body-2"
+        className="btn-sm bg-blue hover:bg-blue-dark text-beige rounded-xl cursor-pointer"
       >
         Choose
       </button>

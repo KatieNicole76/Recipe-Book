@@ -348,7 +348,7 @@ function RecipeReviewForm({
               type="button"
               onClick={handleLinkSource}
               disabled={linkingSource}
-              className="bg-blue hover:bg-blue-dark text-beige px-3 rounded-lg cursor-pointer text-body-2 disabled:opacity-50"
+              className="btn-sm bg-blue hover:bg-blue-dark text-beige rounded-lg cursor-pointer disabled:opacity-50"
             >
               {linkingSource ? 'Saving...' : 'Save'}
             </button>
@@ -509,7 +509,7 @@ function RecipeReviewForm({
       <button
         onClick={handleSave}
         disabled={saving || loading}
-        className="w-full bg-blue hover:bg-blue-dark text-body-1 text-beige py-1 rounded-full font-bold mt-5 cursor-pointer disabled:opacity-50"
+        className="w-full btn bg-blue hover:bg-blue-dark text-beige rounded-full font-bold mt-5 cursor-pointer disabled:opacity-50"
       >
         {loading ? 'Still loading...' : saving ? 'Saving...' : saveButtonLabel}
       </button>
@@ -517,8 +517,7 @@ function RecipeReviewForm({
       {onDiscard && (
         <button
           onClick={onDiscard}
-          className="w-full text-dark-green text-body-1 py-1 mb-3
-          rounded-full font-bold mt-2 cursor-pointer border border-dark-green"
+          className="w-full btn text-dark-green mb-3 rounded-full font-bold mt-2 cursor-pointer border border-dark-green"
         >
           {discardLabel}
         </button>

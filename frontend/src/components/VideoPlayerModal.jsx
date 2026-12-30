@@ -41,7 +41,7 @@ function VideoPlayerModal({ videoUrl, sourceUrl, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Close video"
-          className="absolute top-4 right-2 z-10 w-[32px] h-[32px] bg-blue hover:bg-blue-dark rounded-full flex items-center justify-center cursor-pointer"
+          className="btn-icon absolute top-4 right-2 z-10 bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
         >
           <X size={18} className="text-beige" />
         </button>

@@ -149,15 +149,13 @@ function AddToShoppingListModal({ onClose, ingredients, recipeId }) {
           disabled={saving || !canSubmit}
           title={disabledReason || undefined}
           aria-describedby={lists.length === 0 ? noListsId : undefined}
-          className="w-full text-body-1 bg-blue hover:bg-blue-dark text-beige p-1 rounded-full cursor-pointer
-            disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full btn bg-blue hover:bg-blue-dark text-beige rounded-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {saving ? 'Adding...' : 'Add'}
         </button>
         <button
           onClick={onClose}
-          className="w-full text-blue p-1 rounded-full
-            mt-1 cursor-pointer text-body-2 hover:bg-white/50"
+          className="w-full btn-sm text-blue rounded-full mt-1 cursor-pointer hover:bg-white/50"
         >
           Cancel
         </button>
