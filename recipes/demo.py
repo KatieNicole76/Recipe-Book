@@ -85,11 +85,6 @@ def add_starter_recipes(user):
 
 
 def provision_demo_account():
-    """
-    Creates a fresh, isolated guest account for a new demo visitor, seeded
-    with starter recipes, a couple of copied template recipes if there are
-    any, and a starter shopping list so the home page isn't empty.
-    """
     cleanup_stale_demo_accounts()
 
     username = f'demo_{secrets.token_hex(4)}'
