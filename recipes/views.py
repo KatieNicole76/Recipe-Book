@@ -5,16 +5,17 @@ from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
 from django.core.files.base import ContentFile
+from django.db.models.functions import Lower
 from django.http import StreamingHttpResponse
 from django.utils import timezone
 
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.generics import ListAPIView, ListCreateAPIView, RetrieveAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Recipe, Ingredient, Tag, ShoppingList, ShoppingListItem, get_or_create_tag
+from .models import Recipe, Ingredient, ShoppingList, ShoppingListItem, get_or_create_tag
 from .serializers import RecipeSerializer, TagSerializer, ShoppingListSerializer, ShoppingListItemSerializer
 from .services import (
     extract_recipe_from_image,
@@ -37,10 +38,7 @@ logger = logging.getLogger(__name__)
 
 
 def _user_tag_names(user):
-    """Distinct tag names already used across this user's own recipes."""
-    return list(
-        Tag.objects.filter(recipes__owner=user).distinct().values_list('name', flat=True)
-    )
+    return list(user.tags.order_by('name').values_list('name', flat=True))
 
 
 def _extraction_response(request, events, describe_error):
@@ -253,24 +251,23 @@ class BrowseRecipeListView(ListAPIView):
         ).exclude(owner=self.request.user).order_by('-created_at')
 
 
-class TagListView(ListAPIView):
-    """
-    Tags already used across the logged-in user's own recipes — powers the
-    "pick an existing tag" suggestions on the recipe review form.
-    """
+class TagListCreateView(ListCreateAPIView):
     serializer_class = TagSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Tag.objects.filter(recipes__owner=self.request.user).distinct().order_by('name')
+        return self.request.user.tags.order_by(Lower('name'))
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
 
 
-@api_view(['DELETE'])
-@permission_classes([IsAuthenticated])
-def delete_tag(request, pk):
-    tag = get_object_or_404(Tag, pk=pk)
-    tag.delete()
-    return Response(status=204)
+class TagDetailView(RetrieveUpdateDestroyAPIView):
+    serializer_class = TagSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return self.request.user.tags.all()
 
 
 @api_view(['POST'])
@@ -344,7 +341,7 @@ def update_recipe(request, pk):
     for name in validated.get('tag_names', []):
         name = name.strip()
         if name:
-            recipe.tags.add(get_or_create_tag(name))
+            recipe.tags.add(get_or_create_tag(request.user, name))
 
     if uploaded_image:
         recipe.image = uploaded_image

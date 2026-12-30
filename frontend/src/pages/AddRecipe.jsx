@@ -89,7 +89,7 @@ function AddRecipe() {
     {showForm && !isManual &&
       <DemoTip className="mb-1">
         It will automatically detect the recipe title, ingredients, and instructions. You can edit anything before saving. 
-        It will also suggests a category and tags for the recipe for easy filtering.
+        It will also suggest a category, and any of your own tags that fit, for easy filtering.
 
       </DemoTip>
     }

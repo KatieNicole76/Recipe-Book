@@ -70,7 +70,8 @@ class PartialJsonTests(SimpleTestCase):
 class ExtractionResponseTests(TestCase):
     def setUp(self):
         self.api = APIClient()
-        self.api.force_authenticate(User.objects.create_user('cook'))
+        self.cook = User.objects.create_user('cook')
+        self.api.force_authenticate(self.cook)
 
     def post(self, query, claude, url='/api/recipes/extract-prompt/', data=None):
         with mock.patch.object(services, '_stream_claude_recipe', side_effect=claude):
@@ -94,7 +95,24 @@ class ExtractionResponseTests(TestCase):
     def test_plain_json_without_stream(self):
         response, body = self.post('', self.claude)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(body['tags'], ['Quick'])
+        self.assertEqual(body['title'], 'Eggs')
+
+    def test_only_the_users_own_tags_are_suggested(self):
+        def claude(content):
+            self.assertIn('Never make up', content)
+            self.assertNotIn('Private', content)
+            yield {'type': 'partial', 'recipe': {'tags': ['invented', 'quick']}}
+            return {**RECIPE, 'tags': ['invented', 'QUICK ', None]}
+
+        self.cook.tags.create(name='Quick')
+        self.cook.tags.create(name='Unrelated')
+        User.objects.create_user('other').tags.create(name='Private')
+        _, events = self.post('?stream=1', claude)
+        self.assertEqual([e['recipe']['tags'] for e in events if 'recipe' in e], [['Quick'], ['Quick']])
+
+    def test_no_tags_are_suggested_when_the_user_has_none(self):
+        _, body = self.post('', self.claude)
+        self.assertEqual(body['tags'], [])
 
     def test_streams_events(self):
         _, events = self.post('?stream=1', self.claude)
