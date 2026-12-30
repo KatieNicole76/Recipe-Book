@@ -40,6 +40,10 @@ export default defineConfig([
           selector: "JSXAttribute[name.name='className'] :matches(Literal[value=/^(?=[\\s\\S]*(^|\\s)btn(-sm|-icon|-icon-lg)?(\\s|$))(?=[\\s\\S]*(^|\\s)(p|px|py|h|min-h|text-body|text-h)-[\\[0-9])/], TemplateElement[value.raw=/^(?=[\\s\\S]*(^|\\s)btn(-sm|-icon|-icon-lg)?(\\s|$))(?=[\\s\\S]*(^|\\s)(p|px|py|h|min-h|text-body|text-h)-[\\[0-9])/])",
           message: 'Do not override the padding, height or text size set by the btn classes.',
         },
+        {
+          selector: "JSXAttribute[name.name='className'] :matches(Literal[value=/(^|\\s)([a-z-]+:)*text-(\\[[0-9.]|(xs|sm|base|lg|xl|[2-9]xl)(\\s|$))/], TemplateElement[value.raw=/(^|\\s)([a-z-]+:)*text-(\\[[0-9.]|(xs|sm|base|lg|xl|[2-9]xl)(\\s|$))/])",
+          message: 'Use a standard text size from index.css (text-h1 to text-h4, text-body-1, text-body-2, text-subtitle-1). If none fits, ask the user about adding a new one.',
+        },
       ],
     },
   },

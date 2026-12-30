@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGoBack } from '../hooks/useGoBack';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { motion, useDragControls } from 'framer-motion';
 import { ChevronLeft, ShoppingCart, ExternalLink, Video, Plus } from 'lucide-react';
 import { apiFetchJson } from '../api';
 import { queryKeys } from '../queryKeys';
@@ -13,20 +12,13 @@ import AddToShoppingListModal from '../components/AddToShoppingListModal';
 import OptionsModal from '../components/OptionsModal';
 import ConfirmModal from '../components/ConfirmModal';
 import ErrorText from '../components/ErrorText';
-import DemoTip from '../components/DemoTip';
+import SwipePages from '../components/SwipePages';
 import VideoPlayerModal from '../components/VideoPlayerModal';
 import HoverIcon from '../components/HoverIcon';
 import { HEADER_ICON_BUTTON_CLASSES } from '../components/PageHeader';
 import OptionsIcon from '../assets/options.svg';
 import OptionsIconDarker from '../assets/options-darker.svg';
 
-const PEEK_OFFSET = 150;
-const EXPANDED_OFFSET = 50;
-
-// Keys the actual component by :id so navigating from one recipe straight
-// to another (e.g. after saving a copy) fully remounts it — otherwise
-// React Router reuses the same instance and transient UI state (an open
-// modal, drag position, etc.) would leak across from the previous recipe.
 function RecipeDetail() {
   const { id } = useParams();
   return <RecipeDetailPage key={id} />;
@@ -37,7 +29,6 @@ function RecipeDetailPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { username } = useAuth();
-  const [expanded, setExpanded] = useState(false);
   const [showAddToList, setShowAddToList] = useState(false);
   const [showVideoModal, setShowVideoModal] = useState(false);
   const [showOptionsModal, setShowOptionsModal] = useState(false);
@@ -45,15 +36,12 @@ function RecipeDetailPage() {
   const [deleteError, setDeleteError] = useState(null);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [saveCopyError, setSaveCopyError] = useState(null);
-  const dragControls = useDragControls();
 
   const { data: recipe, isPending, isError } = useQuery({
     queryKey: queryKeys.recipe(id),
     queryFn: () => apiFetchJson(`/api/recipes/${id}/`),
   });
 
-  // A recipe can be reached from Home, Browse, or the meal plan — go back
-  // to wherever that actually was instead of always landing on Home.
   const handleBack = useGoBack('/');
 
   const handleDelete = async () => {
@@ -74,7 +62,6 @@ function RecipeDetailPage() {
     try {
       const saved = await saveRecipeCopy(id);
       queryClient.invalidateQueries({ queryKey: queryKeys.recipes });
-      // Replace the original's page so back from the copy returns to where they came from
       navigate(`/recipe/${saved.id}`, { replace: true });
     } catch (err) {
       setSaveCopyError(err.message);
@@ -102,178 +89,150 @@ function RecipeDetailPage() {
   const isOwner = recipe.owner === username;
   const ownerLabel = recipe.owner?.startsWith('demo_') ? 'Demo User' : recipe.owner;
 
+  const ingredientsList = (
+    <ul className="ml-4 mr-2 flex flex-col gap-2 list-disc list-outside">
+      {recipe.ingredients?.map((ing) => (
+        <li key={ing.id} className="text-dark-green text-body-1">
+          <span className="text-h4">
+            {unitConversion(ing.amount)} {pluralizeUnit(ing.unit, ing.amount)}
+          </span><span> </span>
+          {ing.name}
+          {ing.notes ? ` (${ing.notes})` : ''}
+        </li>
+      ))}
+    </ul>
+  );
+
+  const directionsList = (
+    <ol className="flex flex-col gap-2 mx-2">
+      {steps.map((step, i) => (
+        <li key={i} className="flex gap-1 items-start">
+          <span className="shrink-0 w-3 h-3 pt-px pl-px rounded-full bg-blue
+           text-beige text-body-2 leading-none flex items-center justify-center">
+            {i + 1}
+          </span>
+          <p className="text-dark-green text-body-1">{step}</p>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
-    <div className="relative h-screen w-full overflow-hidden border-x border-gray">
-      <img
-        src={recipe.image || 'https://placehold.co/600x800?text=No+Image'}
-        alt={recipe.title}
-        className="absolute inset-0 w-full h-[45vh] object-cover"
-      />
+    <div className="min-h-screen w-full">
+      <header className={`relative border-b-4 border-green ${recipe.image ? '' : 'bg-green'}`}>
+        {recipe.image && (
+          <img
+            src={recipe.image}
+            alt={recipe.title}
+            className="block w-full min-h-[36vh] max-h-[50vh] object-cover"
+          />
+        )}
 
-      <button
-        type="button"
-        onClick={handleBack}
-        aria-label="Back"
-        className={`absolute top-2 left-1 ${HEADER_ICON_BUTTON_CLASSES}`}>
-        <ChevronLeft size={12} className="text-beige" />
-      </button>
+        <button
+          type="button"
+          onClick={handleBack}
+          aria-label="Back"
+          className={`absolute top-2 left-1 ${HEADER_ICON_BUTTON_CLASSES}`}
+        >
+          <ChevronLeft size={12} className="text-beige" />
+        </button>
 
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[640px] z-30">
-        {!isOwner && <DemoTip>
-          This is another user's recipe. Tap + to save it to your own cookbook, as-is or edited first.
-        </DemoTip>}
-      </div>
-
-      <motion.div
-        className="absolute left-0 right-0 bottom-0 bg-beige 
-          rounded-t-3xl overflow-y-auto z-10 [&::-webkit-scrollbar]:hidden 
-          [-ms-overflow-style:none] [scrollbar-width:none]"
-        style={{ height: '100vh', touchAction: 'pan-y' }}
-        drag="y"
-        dragListener={false}
-        dragControls={dragControls}
-        dragConstraints={{ top: 0, bottom: PEEK_OFFSET - EXPANDED_OFFSET }}
-        dragElastic={0.1}
-        animate={{ y: expanded ? EXPANDED_OFFSET : PEEK_OFFSET }}
-        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-        onDragEnd={(event, info) => {
-          const draggedDistance = info.offset.y;
-          if (draggedDistance > (PEEK_OFFSET - EXPANDED_OFFSET) / 2) {
-            setExpanded(false);
-          } else {
-            setExpanded(true);
-          }
-        }}
-      >
-
-        <div className="pb-20">
-          <div
-            className="relative rounded-t-xl bg-green w-full pb-1 cursor-grab
-              active:cursor-grabbing touch-none"
-            onPointerDown={(e) => dragControls.start(e)}
-          >
-            <div className="flex justify-center pt-2 pb-3">
-              <div className="w-8 h-0.5 rounded-full bg-dark-green" />
-            </div>
-            <h1 className="text-white text-h3 ml-2">{recipe.title}</h1>
-            <div className="flex flex-wrap items-center gap-1 mb-2 ml-2">
-              {allTags.map((tag, i) => (
-                <span key={tag} className="text-white text-subtitle-1 flex items-center gap-1">
-                  {i > 0 && <span className="opacity-60">•</span>}
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <div className="flex items-center justify-end gap-1 mr-2">
-              {isOwner && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddToList(true)}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    aria-label="Add to shopping list"
-                    className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
-                  >
-                    <ShoppingCart size={16} className="text-beige" />
-                  </button>
-                  {recipe.source_url && (
-                    <a
-                      href={recipe.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      aria-label="View source"
-                      className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
-                    >
-                      <ExternalLink size={16} className="text-beige" />
-                    </a>
-                  )}
-                  {(recipe.video || (recipe.source_url && isTiktokUrl(recipe.source_url))) && (
-                    <button
-                      type="button"
-                      onClick={() => setShowVideoModal(true)}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      aria-label="Play video"
-                      className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
-                    >
-                      <Video size={16} className="text-beige" />
-                    </button>
-                  )}
-                </>
-              )}
-              {isOwner ? (
+        <div
+          className={recipe.image
+            ? 'absolute inset-x-0 bottom-0 pt-10 pb-3 bg-linear-to-t from-black/85 via-black/60 to-transparent'
+            : 'pt-7 pb-3'}
+        >
+          <h1 className="text-white text-h3 mx-2">{recipe.title}</h1>
+          <div className="flex flex-wrap items-center gap-1 mb-2 ml-2">
+            {allTags.map((tag, i) => (
+              <span key={tag} className="text-white text-subtitle-1 flex items-center gap-1">
+                {i > 0 && <span className="opacity-60">•</span>}
+                {tag}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center justify-end gap-1 mr-2">
+            {isOwner && (
+              <>
                 <button
                   type="button"
-                  onClick={() => setShowOptionsModal(true)}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  aria-label="Recipe options"
-                  className="btn-icon group cursor-pointer"
+                  onClick={() => setShowAddToList(true)}
+                  aria-label="Add to shopping list"
+                  className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
                 >
-                  <HoverIcon src={OptionsIcon} hoverSrc={OptionsIconDarker} imgClassName="w-full h-full" />
+                  <ShoppingCart size={16} className="text-beige" />
                 </button>
-              ) : (
-                <>
-                  <span className="text-white font-mono font-normal tracking-widest text-[11px] opacity-80 truncate max-w-[200px] mr-auto ml-2">
-                    From {ownerLabel}'s Cookbook
-                  </span>
-                  {(recipe.video || (recipe.source_url && isTiktokUrl(recipe.source_url))) && (
-                    <button
-                      type="button"
-                      onClick={() => setShowVideoModal(true)}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      aria-label="Play video"
-                      className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
-                    >
-                      <Video size={16} className="text-beige" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setShowSaveModal(true)}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    aria-label="Save to your cookbook"
+                {recipe.source_url && (
+                  <a
+                    href={recipe.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="View source"
                     className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
                   >
-                    <Plus size={16} className="text-beige" />
+                    <ExternalLink size={16} className="text-beige" />
+                  </a>
+                )}
+                {(recipe.video || (recipe.source_url && isTiktokUrl(recipe.source_url))) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowVideoModal(true)}
+                    aria-label="Play video"
+                    className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
+                  >
+                    <Video size={16} className="text-beige" />
                   </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          <ErrorText>{saveCopyError}</ErrorText>
-
-          <h2 className="text-dark-green text-h4 mb-1 my-2 ml-1">Ingredients</h2>
-          <ul className="ml-4 mb-5 flex flex-col gap-2 list-disc list-outside">
-            {recipe.ingredients?.map((ing) => (
-              <li key={ing.id} className="text-dark-green text-body-1">
-                <span className="font-bold text-[20px]">
-                  {unitConversion(ing.amount)} {pluralizeUnit(ing.unit, ing.amount)}
-                </span><span> </span>
-                {ing.name}
-                {ing.notes ? ` (${ing.notes})` : ''}
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex justify-center my-2">
-            <div className="w-30 h-0.5 bg-green/50 rounded-full" />
-          </div>
-
-          <h2 className="text-dark-green text-h4 mb-2 my-3 ml-1">Directions</h2>
-          <ol className="flex flex-col gap-2 ml-2">
-            {steps.map((step, i) => (
-              <li key={i} className="flex gap-1 items-start">
-                <span className="shrink-0 w-3 h-3 rounded-full bg-blue
-                 text-beige text-body1 flex items-center justify-center">
-                  {i + 1}
+                )}
+              </>
+            )}
+            {isOwner ? (
+              <button
+                type="button"
+                onClick={() => setShowOptionsModal(true)}
+                aria-label="Recipe options"
+                className="btn-icon group cursor-pointer"
+              >
+                <HoverIcon src={OptionsIcon} hoverSrc={OptionsIconDarker} imgClassName="w-full h-full" />
+              </button>
+            ) : (
+              <>
+                <span className="text-white text-subtitle-1 truncate mr-auto ml-2">
+                  From {ownerLabel}'s Cookbook
                 </span>
-                <p className="text-dark-green text-body-1">{step}</p>
-              </li>
-            ))}
-          </ol>
+                {(recipe.video || (recipe.source_url && isTiktokUrl(recipe.source_url))) && (
+                  <button
+                    type="button"
+                    onClick={() => setShowVideoModal(true)}
+                    aria-label="Play video"
+                    className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
+                  >
+                    <Video size={16} className="text-beige" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowSaveModal(true)}
+                  aria-label="Save"
+                  className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
+                >
+                  <Plus size={16} className="text-beige" />
+                </button>
+              </>
+            )}
+          </div>
         </div>
-      </motion.div>
+      </header>
+      <div className="h-1.5 bg-linear-to-b from-black/30 to-transparent" />
+
+      <main>
+        <ErrorText>{saveCopyError}</ErrorText>
+        <SwipePages
+          pages={[
+            { label: 'Ingredients', content: ingredientsList },
+            { label: 'Directions', content: directionsList },
+          ]}
+        />
+      </main>
 
       {showAddToList && (
         <AddToShoppingListModal

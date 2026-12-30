@@ -60,7 +60,7 @@ Use this exact schema:
       "notes": string (e.g. "chopped", "diced", or empty string)
     }}
   ],
-  "steps": string (one per line, do not number the steps, when it mentions an ingredient,
+  "steps": string (one per line, in order, with no leading number, "Step 1" label or bullet, when it mentions an ingredient,
     use the exact name and amount from the ingredients list. Show the amount as a fraction instead of a decimal.
     use the abbreviated unit from the ingredients list. If no amount is given, do not make one up.), if there are 
     no steps do not invent any, just return an empty string
@@ -73,7 +73,8 @@ Rules:
 - For unit, pick the closest match from the allowed list. If none fit, attempt to convert to one that will. If you cannot, use "".
 - Pounds ("lb", "lbs", "pound") use the unit "lb" with the amount unchanged (e.g. "1 lb" is amount 1, unit "lb").
 - Never change a unit without also converting its amount to match.
-- Preserve the original step wording as closely as possible rather than paraphrasing.
+- Preserve the original step wording as closely as possible rather than paraphrasing, but drop any leading
+  step number, label or bullet. Keep numbers that are part of the instruction (e.g. "2 cups", "350 degrees").
 - {tag_guidance}
 """
 
