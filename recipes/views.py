@@ -237,14 +237,6 @@ class RecipeListView(ListAPIView):
 
 
 class BrowseRecipeListView(ListAPIView):
-    """
-    The combined family cookbook — every original recipe anyone else on the
-    same side of the demo/real wall has added (not your own — you already
-    see those on your own home page). Excludes saved copies (saved_from is
-    set) so a recipe someone else already saved into their own cookbook
-    doesn't show up a second time. Demo accounts only ever see other demo
-    accounts' recipes here, never real family recipes, and vice versa.
-    """
     serializer_class = RecipeSerializer
     permission_classes = [IsAuthenticated]
 
