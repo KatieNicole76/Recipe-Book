@@ -53,14 +53,14 @@ function ConfirmModal({ open, onClose, title, message, confirmLabel = 'Confirm',
           type="button"
           onClick={handleConfirm}
           disabled={submitting}
-          className="w-full bg-danger text-beige text-body-1 p-1 rounded-full cursor-pointer disabled:opacity-50"
+          className="w-full btn bg-danger text-beige rounded-full cursor-pointer disabled:opacity-50"
         >
           {submitting ? 'Working...' : confirmLabel}
         </button>
         <button
           onClick={onClose}
           disabled={submitting}
-          className="w-full text-blue hover:text-blue-dark p-1 rounded-full mt-1 cursor-pointer text-body-2 disabled:opacity-50"
+          className="w-full btn-sm text-blue hover:text-blue-dark rounded-full mt-1 cursor-pointer disabled:opacity-50"
         >
           Cancel
         </button>

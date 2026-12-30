@@ -56,8 +56,7 @@ function PhotoExtractForm({ onExtracted, onProgress }) {
           onClick={handleSubmit}
           disabled={!image || loading}
           title={!image ? 'Choose a photo first' : undefined}
-          className="block mt-4 bg-blue hover:bg-blue-dark text-beige text-body-1 px-2 py-1 mb-2 rounded-full
-            cursor-pointer disabled:opacity-50 w-full"
+          className="btn flex mt-4 bg-blue hover:bg-blue-dark text-beige mb-2 rounded-full cursor-pointer disabled:opacity-50 w-full"
         >
           {loading ? 'Extracting...' : 'Extract Recipe'}
         </button>

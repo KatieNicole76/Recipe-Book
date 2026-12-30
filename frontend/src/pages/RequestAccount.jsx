@@ -64,7 +64,7 @@ function RequestAccount() {
               value={values[key]}
               onChange={(e) => setValues((current) => ({ ...current, [key]: e.target.value }))}
               required
-              className="w-full p-2 text-body-1 rounded-lg bg-white box-border"
+              className="w-full input-field"
             />
           </div>
         ))}
@@ -74,7 +74,7 @@ function RequestAccount() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full bg-blue hover:bg-blue-dark text-beige text-body-1 py-2 rounded-full font-bold my-3 cursor-pointer disabled:opacity-50"
+          className="w-full btn bg-blue hover:bg-blue-dark text-beige rounded-full font-bold my-3 cursor-pointer disabled:opacity-50"
         >
           {submitting ? 'Sending...' : 'Request an Account'}
         </button>

@@ -27,7 +27,7 @@ function PromptExtractForm({ onExtracted, onProgress }) {
         onChange={(e) => setPrompt(e.target.value)}
         rows={6}
         maxLength={5000}
-        className="w-full p-1 rounded-lg bg-white box-border text-body-1 placeholder:text-gray-400 mt-2 resize-y"
+        className="w-full input-field mt-2 resize-y"
       />
 
       <ErrorText>{error}</ErrorText>
@@ -36,8 +36,7 @@ function PromptExtractForm({ onExtracted, onProgress }) {
         onClick={handleSubmit}
         disabled={!prompt.trim() || loading}
         title={!prompt.trim() ? 'Describe your recipe first' : undefined}
-        className="block mt-4 bg-blue hover:bg-blue-dark text-beige text-body-1 px-2 py-1 mb-2 rounded-full
-          cursor-pointer disabled:opacity-50"
+        className="btn flex mt-4 bg-blue hover:bg-blue-dark text-beige mb-2 rounded-full cursor-pointer disabled:opacity-50"
       >
         {loading ? 'Building recipe...' : 'Create Recipe'}
       </button>

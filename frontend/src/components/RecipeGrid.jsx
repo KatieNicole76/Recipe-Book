@@ -78,7 +78,7 @@ function RecipeGrid({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search"
-            className="w-full p-1 pr-4 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+            className="w-full input-field-sm pr-4"
           />
           <img
             src={SearchIcon}

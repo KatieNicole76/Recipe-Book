@@ -93,7 +93,7 @@ function RecipeList() {
         <Link
           to="/meal-plan"
           aria-label="Meal Planning"
-          className="bg-blue hover:bg-blue-dark rounded-full flex items-center justify-center w-[40px] h-[40px] shrink-0"
+          className="btn-icon-lg bg-blue hover:bg-blue-dark rounded-full"
         >
           <Calendar size={20} className="text-beige" />
         </Link>

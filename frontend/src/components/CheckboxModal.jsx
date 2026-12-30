@@ -100,12 +100,12 @@ function CheckboxModal({
                   onChange={(e) => setNewValue(e.target.value)}
                   onKeyDown={handleNewKeyDown}
                   autoFocus
-                  className="flex-1 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+                  className="flex-1 input-field-sm"
                 />
                 <button
                   type="button"
                   onClick={submitNew}
-                  className="bg-blue hover:bg-blue-dark text-beige px-3 rounded-lg cursor-pointer text-body-2"
+                  className="btn-sm bg-blue hover:bg-blue-dark text-beige rounded-lg cursor-pointer"
                 >
                   Add
                 </button>
@@ -124,7 +124,7 @@ function CheckboxModal({
 
         <button
           onClick={onClose}
-          className="w-full bg-blue hover:bg-blue-dark text-beige text-body-1 p-1 rounded-full mt-2 cursor-pointer"
+          className="w-full btn bg-blue hover:bg-blue-dark text-beige rounded-full mt-2 cursor-pointer"
         >
           Done
         </button>

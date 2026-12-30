@@ -361,7 +361,7 @@ function ShoppingList() {
           <button
             type="button"
             onClick={() => setShowNewListInput(true)}
-            className="bg-blue hover:bg-blue-dark text-beige px-3 py-1 rounded-full cursor-pointer text-body-2"
+            className="btn-sm bg-blue hover:bg-blue-dark text-beige rounded-full cursor-pointer"
           >
             + New List
           </button>
@@ -383,7 +383,7 @@ function ShoppingList() {
             type="button"
             onClick={() => setShowNewListInput((s) => !s)}
             aria-label="Add list"
-            className="shrink-0 bg-blue hover:bg-blue-dark text-beige rounded-full p-1 flex items-center justify-center cursor-pointer"
+            className="btn-icon bg-blue hover:bg-blue-dark text-beige rounded-full cursor-pointer"
           >
             <Plus size={18} />
           </button>
@@ -408,13 +408,13 @@ function ShoppingList() {
             onChange={(e) => setNewListName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleCreateList()}
             autoFocus
-            className="flex-1 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+            className="flex-1 input-field-sm"
           />
           <button
             type="button"
             onClick={handleCreateList}
             disabled={creating}
-            className="bg-blue hover:bg-blue-dark text-beige px-3 rounded-lg cursor-pointer text-body-2 disabled:opacity-50"
+            className="btn-sm bg-blue hover:bg-blue-dark text-beige rounded-lg cursor-pointer disabled:opacity-50"
           >
             {creating ? 'Creating...' : 'Create'}
           </button>
@@ -531,13 +531,13 @@ function ShoppingList() {
             value={itemInput}
             onChange={(e) => setItemInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleAddItem()}
-            className="flex-1 p-1 text-body-2 rounded-lg bg-white box-border placeholder:text-gray-400"
+            className="flex-1 input-field-sm"
           />
           <button
             type="button"
             onClick={handleAddItem}
             onMouseDown={(e) => e.preventDefault()}
-            className="bg-blue hover:bg-blue-dark text-beige px-3 rounded-lg cursor-pointer text-body-2"
+            className="btn-sm bg-blue hover:bg-blue-dark text-beige rounded-lg cursor-pointer"
           >
             Add
           </button>

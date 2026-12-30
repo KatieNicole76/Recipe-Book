@@ -65,7 +65,7 @@ function UserForm({ userId = null, initialData = null, onSaved, onDeleted }) {
         type="text"
         value={username}
         onChange={(e) => setUsername(e.target.value)}
-        className="w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4"
+        className="w-full input-field mb-4"
       />
 
       <label htmlFor="user-password" className="block mb-0.5 ml-0.5 text-body-2 text-dark-green">
@@ -76,7 +76,7 @@ function UserForm({ userId = null, initialData = null, onSaved, onDeleted }) {
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        className="w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4"
+        className="w-full input-field mb-4"
       />
 
       <label className="flex items-center gap-1 mb-4 ml-0.5 text-body-1 text-dark-green">
@@ -95,7 +95,7 @@ function UserForm({ userId = null, initialData = null, onSaved, onDeleted }) {
         onClick={handleSave}
         disabled={saving || !username.trim()}
         title={!username.trim() ? 'Username is required' : undefined}
-        className="w-full bg-blue hover:bg-blue-dark text-body-1 text-beige py-1 rounded-full font-bold mt-5 cursor-pointer disabled:opacity-50"
+        className="w-full btn bg-blue hover:bg-blue-dark text-beige rounded-full font-bold mt-5 cursor-pointer disabled:opacity-50"
       >
         {saving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create User'}
       </button>
@@ -103,8 +103,7 @@ function UserForm({ userId = null, initialData = null, onSaved, onDeleted }) {
       {isEditing && !isOwnAccount && (
         <button
           onClick={() => setShowDeleteConfirm(true)}
-          className="w-full text-danger text-body-1 py-1 mb-3
-          rounded-full font-bold mt-2 cursor-pointer border border-danger"
+          className="w-full btn text-danger mb-3 rounded-full font-bold mt-2 cursor-pointer border border-danger"
         >
           Delete User
         </button>

@@ -85,12 +85,12 @@ function EditTags() {
           maxLength={50}
           placeholder="New tag name"
           aria-label="New tag name"
-          className="flex-1 min-w-0 p-1 text-body-2 rounded-lg bg-white box-border text-dark-green placeholder:text-gray-400"
+          className="flex-1 input-field-sm min-w-0 text-dark-green"
         />
         <button
           type="submit"
           disabled={adding || !newName.trim()}
-          className="bg-blue hover:bg-blue-dark text-beige px-3 rounded-lg cursor-pointer text-body-2 disabled:opacity-50"
+          className="btn-sm bg-blue hover:bg-blue-dark text-beige rounded-lg cursor-pointer disabled:opacity-50"
         >
           Add
         </button>

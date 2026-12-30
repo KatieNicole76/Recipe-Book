@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ErrorText from '../components/ErrorText';
 
+const SECONDARY_BUTTON_CLASSES = `flex-1 btn-sm whitespace-nowrap border border-blue text-blue hover:bg-white/50 rounded-full font-bold cursor-pointer disabled:opacity-50`;
+
 function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -54,7 +56,7 @@ function LoginPage() {
           type="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4 mt-1"
+          className="w-full input-field mb-2 mt-1"
           autoFocus
           id="username"
           autoComplete="username"
@@ -66,7 +68,7 @@ function LoginPage() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full p-2 text-body-1 rounded-lg bg-white box-border mb-4 mt-1"
+          className="w-full input-field mb-4 mt-1"
           id="password"
           autoComplete="current-password"
         />
@@ -76,26 +78,25 @@ function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue hover:bg-blue-dark text-beige text-body-1 py-2 rounded-full font-bold my-3 cursor-pointer disabled:opacity-50"
+          className="w-full btn bg-blue hover:bg-blue-dark text-beige rounded-full font-bold mt-3 mb-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? 'Logging in...' : 'Log In'}
         </button>
 
-        <Link
-          to="/request-account"
-          className="block w-full text-center border border-blue text-blue text-body-1 py-2 rounded-full font-bold mb-3"
-        >
-          New Account
-        </Link>
+        <div className="flex gap-1 mb-3">
+          <Link to="/request-account" className={SECONDARY_BUTTON_CLASSES}>
+            New Account
+          </Link>
 
-        <button
-          type="button"
-          onClick={handleTryDemo}
-          disabled={demoLoading}
-          className="w-full bg-transparent border border-dark-green text-dark-green text-body-1 py-2 rounded-full font-bold cursor-pointer disabled:opacity-50 mb-3"
-        >
-          {demoLoading ? 'Starting demo...' : 'Try the Demo'}
-        </button>
+          <button
+            type="button"
+            onClick={handleTryDemo}
+            disabled={demoLoading}
+            className={SECONDARY_BUTTON_CLASSES}
+          >
+            {demoLoading ? 'Starting...' : 'Try the Demo'}
+          </button>
+        </div>
       </form>
     </div>
   );

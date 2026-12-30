@@ -51,7 +51,7 @@ function MealPlanCard({ entry, onRemove }) {
         onClick={() => onRemove(entry.id)}
         onPointerDown={(e) => e.stopPropagation()}
         aria-label={`Remove ${entry.recipe.title} from meal plan`}
-        className="absolute top-1 right-1 bg-beige/80 hover:bg-beige rounded-full p-1 cursor-pointer"
+        className="btn-icon absolute top-1 right-1 bg-beige/80 hover:bg-beige rounded-full cursor-pointer"
       >
         <X size={14} className="text-dark-green" />
       </button>

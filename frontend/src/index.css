@@ -76,4 +76,78 @@ html, body, #root {
   letter-spacing: 0.1em;
 }
 
+@utility input-field {
+  box-sizing: border-box;
+  padding: var(--spacing);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.04em;
 
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+}
+
+@utility input-field-sm {
+  box-sizing: border-box;
+  padding: var(--spacing);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+
+  &::placeholder {
+    color: var(--color-gray-400);
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: calc(var(--spacing) * 5);
+  padding-inline: calc(var(--spacing) * 2);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+@utility btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: calc(var(--spacing) * 4.5);
+  padding-inline: calc(var(--spacing) * 2);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+@utility btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+}
+
+@utility btn-icon-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+}

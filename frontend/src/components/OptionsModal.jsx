@@ -60,7 +60,7 @@ function OptionsModal({ open, onClose, title, options }) {
         <button
           onClick={onClose}
           disabled={submitting}
-          className="w-full bg-blue hover:bg-blue-dark text-beige text-body-1 p-1 rounded-full mt-2 cursor-pointer disabled:opacity-50"
+          className="w-full btn bg-blue hover:bg-blue-dark text-beige rounded-full mt-2 cursor-pointer disabled:opacity-50"
         >
           Cancel
         </button>

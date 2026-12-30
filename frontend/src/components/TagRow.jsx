@@ -53,7 +53,7 @@ function TagRow({ tag, onRename, onDelete }) {
           maxLength={50}
           aria-label={`New name for ${tag.name}`}
           autoFocus
-          className="flex-1 min-w-0 p-1 text-body-2 rounded-lg bg-white box-border text-dark-green"
+          className="flex-1 input-field-sm min-w-0 text-dark-green"
         />
         <button type="submit" disabled={saving} aria-label="Save tag" className={`${ICON_BUTTON} text-blue`}>
           <Check size={20} />

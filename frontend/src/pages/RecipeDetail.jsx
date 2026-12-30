@@ -172,7 +172,7 @@ function RecipeDetailPage() {
                     onClick={() => setShowAddToList(true)}
                     onPointerDown={(e) => e.stopPropagation()}
                     aria-label="Add to shopping list"
-                    className="w-[32px] h-[32px] bg-blue hover:bg-blue-dark rounded-full flex items-center justify-center cursor-pointer"
+                    className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
                   >
                     <ShoppingCart size={16} className="text-beige" />
                   </button>
@@ -183,7 +183,7 @@ function RecipeDetailPage() {
                       rel="noopener noreferrer"
                       onPointerDown={(e) => e.stopPropagation()}
                       aria-label="View source"
-                      className="w-[32px] h-[32px] bg-blue hover:bg-blue-dark rounded-full flex items-center justify-center cursor-pointer"
+                      className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
                     >
                       <ExternalLink size={16} className="text-beige" />
                     </a>
@@ -194,7 +194,7 @@ function RecipeDetailPage() {
                       onClick={() => setShowVideoModal(true)}
                       onPointerDown={(e) => e.stopPropagation()}
                       aria-label="Play video"
-                      className="w-[32px] h-[32px] bg-blue hover:bg-blue-dark rounded-full flex items-center justify-center cursor-pointer"
+                      className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
                     >
                       <Video size={16} className="text-beige" />
                     </button>
@@ -207,7 +207,7 @@ function RecipeDetailPage() {
                   onClick={() => setShowOptionsModal(true)}
                   onPointerDown={(e) => e.stopPropagation()}
                   aria-label="Recipe options"
-                  className="group w-[32px] h-[32px] flex items-center justify-center cursor-pointer"
+                  className="btn-icon group cursor-pointer"
                 >
                   <HoverIcon src={OptionsIcon} hoverSrc={OptionsIconDarker} imgClassName="w-full h-full" />
                 </button>
@@ -222,7 +222,7 @@ function RecipeDetailPage() {
                       onClick={() => setShowVideoModal(true)}
                       onPointerDown={(e) => e.stopPropagation()}
                       aria-label="Play video"
-                      className="w-[32px] h-[32px] bg-blue hover:bg-blue-dark rounded-full flex items-center justify-center cursor-pointer shrink-0"
+                      className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
                     >
                       <Video size={16} className="text-beige" />
                     </button>
@@ -232,7 +232,7 @@ function RecipeDetailPage() {
                     onClick={() => setShowSaveModal(true)}
                     onPointerDown={(e) => e.stopPropagation()}
                     aria-label="Save to your cookbook"
-                    className="w-[32px] h-[32px] bg-blue hover:bg-blue-dark rounded-full flex items-center justify-center cursor-pointer shrink-0"
+                    className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
                   >
                     <Plus size={16} className="text-beige" />
                   </button>
