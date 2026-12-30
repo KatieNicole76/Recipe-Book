@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import ErrorText from '../components/ErrorText';
 
 const SECONDARY_BUTTON_CLASSES = `flex-1 text-center whitespace-nowrap border border-blue text-blue hover:bg-white/50
-  text-body-2 py-2 rounded-full font-bold cursor-pointer disabled:opacity-50`;
+  text-body-2 py-1 rounded-full font-bold cursor-pointer disabled:opacity-50`;
 
 function LoginPage() {
   const [username, setUsername] = useState('');
@@ -79,7 +79,7 @@ function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue hover:bg-blue-dark text-beige text-body-1 py-2 rounded-full font-bold my-3 cursor-pointer disabled:opacity-50"
+          className="w-full bg-blue hover:bg-blue-dark text-beige text-body-1 py-1 rounded-full font-bold mt-3 mb-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? 'Logging in...' : 'Log In'}
         </button>
