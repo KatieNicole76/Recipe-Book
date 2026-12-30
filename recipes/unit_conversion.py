@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 VOLUME_TO_TSP = {'tsp': Decimal(1), 'tbsp': Decimal(3), 'cup': Decimal(48), 'fl_oz': Decimal(6)}
-WEIGHT_TO_GRAM = {'g': Decimal(1), 'oz': Decimal('28.3495')}
+WEIGHT_TO_GRAM = {'g': Decimal(1), 'oz': Decimal('28.3495'), 'lb': Decimal('453.592')}
 
 
 def convert_amount(amount, from_unit, to_unit):
