@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
 from django.core.files.base import ContentFile
+from django.db import transaction
 from django.http import StreamingHttpResponse
 from django.utils import timezone
 
@@ -268,8 +269,14 @@ class TagListView(ListAPIView):
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
 def delete_tag(request, pk):
-    tag = get_object_or_404(Tag, pk=pk)
-    tag.delete()
+    own_recipes = Recipe.objects.filter(owner=request.user, tags=pk)
+    with transaction.atomic():
+        tag = get_object_or_404(Tag.objects.select_for_update(), pk=pk)
+        if not own_recipes.exists():
+            return Response(status=404)
+        tag.recipes.remove(*own_recipes)
+        if not tag.recipes.exists():
+            tag.delete()
     return Response(status=204)
 
 
