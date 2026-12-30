@@ -12,7 +12,6 @@ import AddToShoppingListModal from '../components/AddToShoppingListModal';
 import OptionsModal from '../components/OptionsModal';
 import ConfirmModal from '../components/ConfirmModal';
 import ErrorText from '../components/ErrorText';
-import DemoTip from '../components/DemoTip';
 import SwipePages from '../components/SwipePages';
 import VideoPlayerModal from '../components/VideoPlayerModal';
 import HoverIcon from '../components/HoverIcon';
@@ -94,7 +93,7 @@ function RecipeDetailPage() {
     <ul className="ml-4 mr-2 flex flex-col gap-2 list-disc list-outside">
       {recipe.ingredients?.map((ing) => (
         <li key={ing.id} className="text-dark-green text-body-1">
-          <span className="font-bold text-[20px]">
+          <span className="text-h4">
             {unitConversion(ing.amount)} {pluralizeUnit(ing.unit, ing.amount)}
           </span><span> </span>
           {ing.name}
@@ -109,7 +108,7 @@ function RecipeDetailPage() {
       {steps.map((step, i) => (
         <li key={i} className="flex gap-1 items-start">
           <span className="shrink-0 w-3 h-3 pt-px pl-px rounded-full bg-blue
-           text-beige font-mono font-bold text-[14px] leading-none flex items-center justify-center">
+           text-beige text-body-2 leading-none flex items-center justify-center">
             {i + 1}
           </span>
           <p className="text-dark-green text-body-1">{step}</p>
@@ -120,18 +119,14 @@ function RecipeDetailPage() {
 
   return (
     <div className="min-h-screen w-full">
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[640px] z-30">
-        {!isOwner && <DemoTip>
-          This is another user's recipe. Tap + to save it to your own cookbook, as-is or edited first.
-        </DemoTip>}
-      </div>
-
-      <header className="relative border-b-4 border-green">
-        <img
-          src={recipe.image || 'https://placehold.co/600x800?text=No+Image'}
-          alt={recipe.title}
-          className="block w-full min-h-[36vh] max-h-[50vh] object-cover"
-        />
+      <header className={`relative border-b-4 border-green ${recipe.image ? '' : 'bg-green'}`}>
+        {recipe.image && (
+          <img
+            src={recipe.image}
+            alt={recipe.title}
+            className="block w-full min-h-[36vh] max-h-[50vh] object-cover"
+          />
+        )}
 
         <button
           type="button"
@@ -142,7 +137,11 @@ function RecipeDetailPage() {
           <ChevronLeft size={12} className="text-beige" />
         </button>
 
-        <div className="absolute inset-x-0 bottom-0 pt-10 pb-3 bg-linear-to-t from-black/85 via-black/60 to-transparent">
+        <div
+          className={recipe.image
+            ? 'absolute inset-x-0 bottom-0 pt-10 pb-3 bg-linear-to-t from-black/85 via-black/60 to-transparent'
+            : 'pt-7 pb-3'}
+        >
           <h1 className="text-white text-h3 mx-2">{recipe.title}</h1>
           <div className="flex flex-wrap items-center gap-1 mb-2 ml-2">
             {allTags.map((tag, i) => (
@@ -197,7 +196,7 @@ function RecipeDetailPage() {
               </button>
             ) : (
               <>
-                <span className="text-white font-mono font-normal tracking-widest text-[11px] opacity-80 truncate max-w-[200px] mr-auto ml-2">
+                <span className="text-white text-subtitle-1 truncate mr-auto ml-2">
                   From {ownerLabel}'s Cookbook
                 </span>
                 {(recipe.video || (recipe.source_url && isTiktokUrl(recipe.source_url))) && (
@@ -213,7 +212,7 @@ function RecipeDetailPage() {
                 <button
                   type="button"
                   onClick={() => setShowSaveModal(true)}
-                  aria-label="Save to your cookbook"
+                  aria-label="Save"
                   className="btn-icon bg-blue hover:bg-blue-dark rounded-full cursor-pointer"
                 >
                   <Plus size={16} className="text-beige" />
