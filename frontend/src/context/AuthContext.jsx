@@ -29,6 +29,9 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ username: user, password }),
     });
 
+    if (response.status === 429) {
+      throw new Error('Too many login attempts. Wait a minute and try again');
+    }
     if (!response.ok) {
       throw new Error('Invalid username or password');
     }

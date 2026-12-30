@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetchJson } from '../api';
 import { queryKeys } from '../queryKeys';
+import { fetchPendingAccounts } from '../utils/accountRequestApi';
 import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { Calendar } from 'lucide-react';
@@ -27,6 +28,12 @@ function RecipeList() {
   const { data: recipes = [] } = useQuery({
     queryKey: queryKeys.recipes,
     queryFn: () => apiFetchJson('/api/recipes/'),
+  });
+
+  const { data: pendingAccounts = [] } = useQuery({
+    queryKey: queryKeys.pendingAccounts,
+    queryFn: fetchPendingAccounts,
+    enabled: isSuperuser,
   });
 
   const handleLogout = () => {
@@ -63,6 +70,10 @@ function RecipeList() {
         options={[
           ...(isSuperuser
             ? [
+                {
+                  label: `Pending Accounts (${pendingAccounts.length})`,
+                  onClick: () => navigate('/admin/pending-accounts'),
+                },
                 { label: 'Add User', onClick: () => navigate('/admin/users/new') },
                 { label: 'Modify User', onClick: () => navigate('/admin/users') },
               ]
