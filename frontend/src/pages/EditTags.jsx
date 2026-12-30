@@ -77,10 +77,6 @@ function EditTags() {
     <div className="m-1">
       <PageHeader title="Edit Recipe Tags" backTo="/" />
 
-      <p className="text-dark-green text-body-2 mb-2">
-        Only tags on this list are suggested when a recipe is added for you.
-      </p>
-
       <form onSubmit={handleAdd} className="flex gap-1">
         <input
           type="text"
